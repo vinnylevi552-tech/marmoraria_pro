@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>Marmoraria Pro</title>
+<style>
+:root{--bg:#101014;--panel:#1b1b22;--line:#34343d;--text:#f4f4f6;--muted:#aaaab5;--purple:#9b70ff;--silver:#c7c7d0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#101014,#20202a);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.logo{width:54px;height:54px;border:2px solid var(--purple);border-radius:14px;display:grid;place-items:center;font-weight:900;color:white;letter-spacing:-2px;background:#17131f}.logo span{color:var(--purple)}
+h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+h2{font-size:17px;margin:0 0 14px;color:var(--silver)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#111116;color:white;font:inherit;min-width:0}
+.full{grid-column:1/-1}.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#121218;border:1px solid var(--line);border-radius:12px;padding:13px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:20px;margin-top:5px}.final{border-color:var(--purple);background:#211a30}.final strong{color:#c5aaff;font-size:25px}
+button{border:0;border-radius:11px;padding:13px 16px;background:var(--purple);color:#100d17;font-weight:800;font-size:15px;width:100%;margin-top:12px}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.results{grid-template-columns:1fr 1fr}.metric strong{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="sub">Orçamentos • VR Vinícius Ricardo</div></div></header>
+<section class="card">
+<h2>Dados do orçamento</h2>
+<div class="grid">
+<div class="full"><label for="cliente">Cliente / serviço</label><input id="cliente" placeholder="Ex.: Bancada da cozinha"></div>
+<div><label for="tipo">Tipo de cálculo</label><select id="tipo"><option value="un">Por peça / empreitada</option><option value="ml">Metro linear</option><option value="m2">Metro quadrado</option></select></div>
+<div><label for="qtd">Quantidade</label><input id="qtd" type="number" min="0" step="0.01" value="1"></div>
+<div><label for="custo">Custo unitário (R$)</label><input id="custo" type="number" min="0" step="0.01" value="0"></div>
+<div><label for="material">Materiais adicionais (R$)</label><input id="material" type="number" min="0" step="0.01" value="0"></div>
+<div><label for="mao">Mão de obra (R$)</label><input id="mao" type="number" min="0" step="0.01" value="0"></div>
+<div><label for="outros">Outros custos (R$)</label><input id="outros" type="number" min="0" step="0.01" value="0"></div>
+<div><label for="lucro">Lucro desejado (%)</label><input id="lucro" type="number" min="0" step="0.1" value="30"></div>
+</div>
+</section>
+<section class="card">
+<h2>Resultado automático</h2>
+<div class="results">
+<div class="metric"><small>Custo base</small><strong id="base">R$ 0,00</strong></div>
+<div class="metric"><small>Lucro</small><strong id="valorLucro">R$ 0,00</strong></div>
+<div class="metric"><small>Custo total</small><strong id="total">R$ 0,00</strong></div>
+<div class="metric final"><small>Preço final sugerido</small><strong id="final">R$ 0,00</strong></div>
+</div>
+<button type="button" onclick="window.print()">Imprimir / salvar orçamento em PDF</button>
+<p class="note">Os valores são recalculados enquanto você digita. O preço sugerido é calculado somando o lucro percentual sobre o custo total. Esta primeira versão salva os dados apenas durante o uso nesta página; ainda não possui conta nem armazenamento em nuvem.</p>
+</section>
+</main>
+<script>
+(function(){
+ const ids=['tipo','qtd','custo','material','mao','outros','lucro'];
+ const el=id=>document.getElementById(id);
+ const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number.isFinite(n)?n:0);
+ function calc(){
+   const q=Math.max(0,Number(el('qtd').value)||0);
+   const unit=Math.max(0,Number(el('custo').value)||0);
+   const material=Math.max(0,Number(el('material').value)||0);
+   const mao=Math.max(0,Number(el('mao').value)||0);
+   const outros=Math.max(0,Number(el('outros').value)||0);
+   const pct=Math.max(0,Number(el('lucro').value)||0);
+   const base=unit*q;
+   const total=base+material+mao+outros;
+   const lucro=total*pct/100;
+   el('base').textContent=money(base);
+   el('valorLucro').textContent=money(lucro);
+   el('total').textContent=money(total);
+   el('final').textContent=money(total+lucro);
+ }
+ ids.forEach(id=>{el(id).addEventListener('input',calc);el(id).addEventListener('change',calc)});
+ calc();
+})();
+</script>
+</body>
+</html>
