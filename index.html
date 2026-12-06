@@ -126,7 +126,7 @@ if($('p3Cabinet').checked){pieces.forEach(([x,z,pw,pd])=>{let x1=x0+x,z1=z0+z;po
 let skirtEdges=[],backEdges=[];
 const edge=(x1,z1,x2,z2)=>({x1,z1,x2,z2});
 if(type==='l'){
- skirtEdges=[edge(-A/2+D,-B/2+D,A/2,-B/2+D),edge(A/2,-B/2+D,A/2,B/2),edge(A/2,B/2,-A/2+D,B/2),edge(-A/2+D,B/2,-A/2+D,-B/2+D)];
+ skirtEdges=[edge(-A/2+D,-B/2+D,A/2,-B/2+D),edge(A/2,-B/2,A/2,-B/2+D),edge(-A/2+D,B/2,-A/2,B/2),edge(-A/2+D,B/2,-A/2+D,-B/2+D)];
  backEdges=[edge(-A/2,-B/2,A/2,-B/2),edge(-A/2,B/2,-A/2,-B/2)];
 }else if(type==='u'){
  skirtEdges=[edge(-A/2+D,-B/2+D,A/2-D,-B/2+D),edge(-A/2+D,-B/2+D,-A/2+D,B/2),edge(A/2-D,-B/2+D,A/2-D,B/2),edge(-A/2+D,B/2,-A/2,B/2),edge(A/2-D,B/2,A/2,B/2)];
