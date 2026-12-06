@@ -21,6 +21,10 @@
 #movimentar #cutResults>.actions{position:sticky;bottom:0;background:#111018;padding:10px 0 6px;z-index:2}
 @media(orientation:landscape){#movimentar .sheet-svg{max-height:48vh}}
 #movimentar .sheet-svg{touch-action:none!important;pointer-events:auto}#movimentar .sheet-svg [data-cut-piece]{touch-action:none!important;pointer-events:all;cursor:grab;user-select:none;-webkit-user-select:none}#movimentar .sheet-svg [data-cut-piece]:active{cursor:grabbing}
+/* Proporção técnica do desenho: 1 unidade do SVG representa 1 cm, sem esticar a chapa */
+#movimentar .sheet-svg{width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;display:block;object-fit:contain;touch-action:none}
+#movimentar .sheet-result{overflow:visible!important}
+#movimentar #cutResults{padding:0 2px 18px!important}
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
@@ -93,7 +97,7 @@ function renderEditableSheets(){
  const sw=val('sheetW'),sh=val('sheetH'),m=val('sheetMargin'),uw=sw-2*m,uh=sh-2*m,colors=['#a77bff','#63d6a1','#f3bd69','#6cb8ff','#ff818b','#d6a5ed'];
  host.innerHTML=cutResults.map((sheet,si)=>{
   const rects=sheet.items.map((p,pi)=>{const w=p.rot?p.h:p.w,h=p.rot?p.w:p.h,x=m+p.x,y=m+p.y,c=colors[pi%colors.length],key=si+'-'+pi;return '<rect data-cut-piece="1" data-sheet="'+si+'" data-piece="'+pi+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+c+'" fill-opacity=".3" stroke="'+c+'" stroke-width="1.5"/><text data-cut-label="'+key+'" x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" fill="#fff" font-size="'+Math.max(4,Math.min(9,Math.min(w,h)/7))+'" text-anchor="middle" pointer-events="none">'+esc(p.name).slice(0,18)+'</text><text data-cut-size="'+key+'" x="'+(x+w/2)+'" y="'+(y+h/2+7)+'" fill="#fff" font-size="'+Math.max(3.5,Math.min(7,Math.min(w,h)/9))+'" text-anchor="middle" pointer-events="none">'+w+' × '+h+'</text>'}).join('');
-  return '<div class="sheet-result"><b>Chapa '+(si+1)+'</b><span class="muted"> • '+sheet.items.length+' peças</span><p class="muted">Toque e arraste as peças para qualquer posição livre dentro da chapa.</p><svg class="sheet-svg" viewBox="0 0 '+sw+' '+sh+'" preserveAspectRatio="xMidYMid meet"><rect x="'+m+'" y="'+m+'" width="'+uw+'" height="'+uh+'" fill="#292633" stroke="#aaa" stroke-dasharray="2 1"/> '+rects+'</svg><div class="cut-legend">Área útil: '+uw+' × '+uh+' cm</div></div>';
+  return '<div class="sheet-result"><b>Chapa '+(si+1)+'</b><span class="muted"> • '+sheet.items.length+' peças</span><p class="muted">Toque e arraste as peças para qualquer posição livre dentro da chapa.</p><svg class="sheet-svg" width="'+sw+'" height="'+sh+'" viewBox="0 0 '+sw+' '+sh+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Chapa com medidas proporcionais"><rect x="'+m+'" y="'+m+'" width="'+uw+'" height="'+uh+'" fill="#292633" stroke="#aaa" stroke-dasharray="2 1"/> '+rects+'</svg><div class="cut-legend">Área útil: '+uw+' × '+uh+' cm</div></div>';
  }).join('')+'<div class="actions"><button onclick="addManualCutSheet()">+ Abrir mais uma chapa</button></div>';
 }
 function addManualCutSheet(){cutResults.push({items:[],free:[{x:0,y:0,w:Math.max(0,val('sheetW')-2*val('sheetMargin')),h:Math.max(0,val('sheetH')-2*val('sheetMargin'))}]});renderEditableSheets();}
