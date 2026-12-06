@@ -118,16 +118,16 @@ function box(w,h,d,x,y,z,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m)
 let runs=[];
 if(type==='l'){let armD=Math.max(1,B-D);runs=[{w:A,d:D,x:0,z:-B/2+D/2},{w:D,d:armD,x:-A/2+D/2,z:D/2}]}
 else if(type==='u'){let armD=Math.max(1,B-D);runs=[{w:A,d:D,x:0,z:-B/2+D/2},{w:D,d:armD,x:-A/2+D/2,z:D/2},{w:D,d:armD,x:A/2-D/2,z:D/2}]}
-else if(type==='lavatorio'){runs=[{w:A,d:D,x:0,z:-D/2+B*.18},{w:Math.min(B,A*.55),d:D*.72,x:A*.28,z:D*.5}]}
+else if(type==='lavatorio'){let extW=D*.72;runs=[{w:A,d:D,x:0,z:0},{w:extW,d:B,x:A/2+extW/2,z:0}]}
 else{runs=[{w:A,d:D,x:0,z:0}]}
 runs.forEach(r=>box(r.w,T,r.d,r.x,H-T/2,r.z,stoneMat));
 let minX=Math.min(...runs.map(r=>r.x-r.w/2)),maxX=Math.max(...runs.map(r=>r.x+r.w/2),A/2),minZ=Math.min(...runs.map(r=>r.z-r.d/2)),maxZ=Math.max(...runs.map(r=>r.z+r.d/2));
-if($('p3Cabinet').checked){let cabH=H-T-2,armD=Math.max(1,B-D);let positions=type==='l'?[{w:A,d:D,x:0,z:-B/2+D/2},{w:D,d:armD,x:-A/2+D/2,z:D/2}]:type==='u'?[{w:A,d:D,x:0,z:-B/2+D/2},{w:D,d:armD,x:-A/2+D/2,z:D/2},{w:D,d:armD,x:A/2-D/2,z:D/2}]:[{w:A,d:D,x:0,z:type==='lavatorio'?-D*.32:0}];positions.forEach(r=>{box(r.w,cabH,r.d-3,r.x,cabH/2,r.z,cabMat);for(let n=-1;n<=1;n+=2){let dw=r.w*.46;box(dw,cabH*.84,1,r.x+n*r.w*.24,cabH/2,r.z+r.d/2-1,doorMat);box(2,7,2,r.x+n*r.w*.24+dw*.38,cabH*.52,r.z+r.d/2+.1,metal)}})}
+if($('p3Cabinet').checked){let cabH=H-T-2,armD=Math.max(1,B-D);let positions=type==='lavatorio'?[{w:A,d:D,x:0,z:0},{w:D*.72,d:B,x:A/2+D*.36,z:0}]:type==='l'?[{w:A,d:D,x:0,z:-B/2+D/2},{w:D,d:armD,x:-A/2+D/2,z:D/2}]:type==='u'?[{w:A,d:D,x:0,z:-B/2+D/2},{w:D,d:armD,x:-A/2+D/2,z:D/2},{w:D,d:armD,x:A/2-D/2,z:D/2}]:[{w:A,d:D,x:0,z:type==='lavatorio'?-D*.32:0}];positions.forEach(r=>{box(r.w,cabH,r.d-3,r.x,cabH/2,r.z,cabMat);for(let n=-1;n<=1;n+=2){let dw=r.w*.46;box(dw,cabH*.84,1,r.x+n*r.w*.24,cabH/2,r.z+r.d/2-1,doorMat);box(2,7,2,r.x+n*r.w*.24+dw*.38,cabH*.52,r.z+r.d/2+.1,metal)}})}
 if($('p3Skirt')?.checked){let front=type==='l'||type==='u'?runs[0]:runs[0];box(front.w,10,2,front.x,H-6,front.z+front.d/2+1,stoneMat)}
 if($('p3Back')?.checked){let back=runs[0],fh=Math.max(0,val('p3FrontH'));if(fh>0){let z=back.z+back.d/2+1,mid=back.x,thick=Math.max(3,T);if($('p3FrontLeft')?.checked)box(back.w/2,fh,thick,mid-back.w/4,H+fh/2,z,stoneMat);if($('p3FrontRight')?.checked)box(back.w/2,fh,thick,mid+back.w/4,H+fh/2,z,stoneMat)}}
 let sideH=Math.max(0,val('p3SideH')),sideD=Math.max(0,val('p3SideD'));if(sideH>0&&sideD>0){if($('p3SideL')?.value==='sim')box(T,sideH,sideD,-A/2+T/2,H-T-sideH/2,0,stoneMat);if($('p3SideR')?.value==='sim')box(T,sideH,sideD,A/2-T/2,H-T-sideH/2,0,stoneMat)}
 let topY=H+.7;
-if($('p3Sink').checked){let sx=Math.min(A*.28,48),sz=Math.min(D*.62,38),x=type==='l'?-A*.20:0,z=type==='l'?-B/2+D/2:0;if(type==='u')x=-A*.20;if(type==='lavatorio')z=-D*.32;box(sx-4,1.2,sz-4,x,topY,z,sinkMat);box(sx+4,.9,sz+4,x,topY+.6,z,new THREE.MeshStandardMaterial({color:0xc1c4c8,metalness:.72,roughness:.2}));let stem=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,25,16),metal);stem.position.set(x+sx*.42,topY+13,z-sz*.55);p3Group.add(stem);let spout=new THREE.Mesh(new THREE.TorusGeometry(9,1.5,8,24,Math.PI),metal);spout.rotation.z=Math.PI;spout.position.set(x+sx*.42,topY+23,z-sz*.55);p3Group.add(spout)}
+if($('p3Sink').checked){let sx=Math.min(A*.28,48),sz=Math.min(D*.62,38),x=type==='l'?-A*.20:0,z=type==='l'?-B/2+D/2:0;if(type==='u')x=-A*.20;if(type==='lavatorio')z=0;box(sx-4,1.2,sz-4,x,topY,z,sinkMat);box(sx+4,.9,sz+4,x,topY+.6,z,new THREE.MeshStandardMaterial({color:0xc1c4c8,metalness:.72,roughness:.2}));let stem=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,25,16),metal);stem.position.set(x+sx*.42,topY+13,z-sz*.55);p3Group.add(stem);let spout=new THREE.Mesh(new THREE.TorusGeometry(9,1.5,8,24,Math.PI),metal);spout.rotation.z=Math.PI;spout.position.set(x+sx*.42,topY+23,z-sz*.55);p3Group.add(spout)}
 if($('p3Cooktop').checked){let x=type==='l'?A*.22:0,z=type==='u'?-B*.30:0;box(Math.min(A*.42,70),1.5,Math.min(D*.72,48),x,topY+1,z,black);for(let i=0;i<4;i++){let burner=new THREE.Mesh(new THREE.TorusGeometry(7,1.1,8,32),new THREE.MeshStandardMaterial({color:0x777980,metalness:.7,roughness:.25}));burner.rotation.x=Math.PI/2;burner.position.set(x+(i%2?12:-12),topY+2,z+(i<2?-10:10));p3Group.add(burner)}}
 let width=maxX-minX,depth=maxZ-minZ,maxDim=Math.max(width,depth,H,180),target=new THREE.Vector3(0,H*.45,0);let fit=Math.max(300,maxDim*2.25);p3Radius=Math.max(fit,Math.min(p3Radius,fit*1.7));p3Camera.position.set(target.x+p3Radius*Math.sin(p3Phi)*Math.sin(p3Theta),target.y+p3Radius*Math.cos(p3Phi),target.z+p3Radius*Math.sin(p3Phi)*Math.cos(p3Theta));p3Camera.lookAt(target);p3Renderer.render(p3Scene,p3Camera);
 $('p3BLabel').textContent=type==='lavatorio'?'Medida do extensor (cm)':type==='u'?'Profundidade total do U (cm)':'Retorno / lado B (cm)';$('p3Info').textContent=({reta:'Bancada reta',l:'Bancada em L',u:'Bancada em U',lavatorio:'Lavatório com extensor',ilha:'Ilha'}[type])+' • '+matName+' • Medidas informadas: '+A+' × '+B+' cm • Profundidade '+D+' cm • Altura '+H+' cm • Espessura '+T+' cm. Visualização ilustrativa: cuba, recortes e encaixes não são arquivos de fabricação.'}
@@ -137,7 +137,7 @@ let canvas=host.querySelector('canvas');if(!canvas){host.innerHTML='';canvas=doc
 let ctx=canvas.getContext('2d'),w=Math.max(300,host.clientWidth-16),h=390,dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
 let A=Math.max(30,val('p3A')),B=Math.max(30,val('p3B')),D=Math.max(10,val('p3D')),H=Math.max(70,val('p3H')),T=Math.max(1,val('p3T')),rot=window.p3CanvasAngle||.72;
 let type=$('p3Type').value,select=$('p3Mat'),mat=select?.selectedOptions?.[0],name=mat?.dataset?.name||mat?.textContent||'Pedra',color=select?.value||'#29272b',kind=mat?.dataset?.kind||'granito';
-let runs=type==='l'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B-D)}]:type==='u'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B-2*D)},{x:A/2-D,z:-B/2+D,w:D,d:Math.max(D,B-2*D)}]:type==='lavatorio'?[{x:-A/2,z:-D/2,w:A,d:D},{x:A*.05,z:D*.25,w:Math.min(B,A*.55),d:D*.72}]:[{x:-A/2,z:-D/2,w:A,d:D}];let spanX=Math.max(...runs.map(r=>r.x+r.w))-Math.min(...runs.map(r=>r.x)),spanZ=Math.max(...runs.map(r=>r.z+r.d))-Math.min(...runs.map(r=>r.z));let scale=Math.min((w-90)/(spanX+spanZ*.65),(h-105)/(spanZ*.55+H*.35));scale=Math.max(.42,Math.min(scale,1.8));
+let runs=type==='l'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B-D)}]:type==='u'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B-2*D)},{x:A/2-D,z:-B/2+D,w:D,d:Math.max(D,B-2*D)}]:type==='lavatorio'?[{x:-A/2,z:-D/2,w:A,d:D},{x:A/2,z:-B/2,w:D*.72,d:B}]:[{x:-A/2,z:-D/2,w:A,d:D}];let spanX=Math.max(...runs.map(r=>r.x+r.w))-Math.min(...runs.map(r=>r.x)),spanZ=Math.max(...runs.map(r=>r.z+r.d))-Math.min(...runs.map(r=>r.z));let scale=Math.min((w-90)/(spanX+spanZ*.65),(h-105)/(spanZ*.55+H*.35));scale=Math.max(.42,Math.min(scale,1.8));
 const co=Math.cos(rot),si=Math.sin(rot),cx=w/2,cy=h*.55;
 function P(x,y,z){let X=x*co-z*si,Z=x*si+z*co;return [cx+(X-Z)*.62*scale,cy+(X+Z)*.34*scale-y*.68*scale]}
 function poly(points,fill,stroke='#eee',line=1){ctx.beginPath();points.forEach((p,i)=>{let q=P(...p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}
@@ -152,8 +152,12 @@ if(type==='l'){
 }else if(type==='u'){
  outline=[[-A/2,-B/2],[A/2,-B/2],[A/2,B/2],[A/2-D,B/2],[A/2-D,-B/2+D],[-A/2+D,-B/2+D],[-A/2+D,B/2],[-A/2,B/2]];
  skirtIdx=[2,3,4,5,6];backIdx=[0,1,7];
+}else if(type==='lavatorio'){
+ const ew=D*.72;
+ outline=[[-A/2,-D/2],[A/2,-D/2],[A/2,-B/2],[A/2+ew,-B/2],[A/2+ew,B/2],[A/2,B/2],[A/2,D/2],[-A/2,D/2]];
+ skirtIdx=[0,1,2,3,4,5,6,7];backIdx=[0,7];
 }else{
- const dep=type==='lavatorio'?D:B;
+ const dep=B;
  outline=[[-A/2,-dep/2],[A/2,-dep/2],[A/2,dep/2],[-A/2,dep/2]];
  skirtIdx=type==='ilha'?[0,1,2,3]:[1,2,3];backIdx=type==='ilha'?[]:[0];
 }
