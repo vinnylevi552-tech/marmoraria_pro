@@ -90,8 +90,8 @@ function stoneTextureCanvas(color,kind,name=''){
  x.fillStyle=color;x.fillRect(0,0,512,512);
  const n=name.toLowerCase(),isBlack=/(preto|negro|black|stellar|via lactea|sao gabriel)/.test(n),isCal=/(calacatta|calacata)/.test(n),isTrav=/travert/.test(n);
  if(kind==='granito'){
-  for(let i=0;i<6800;i++){let px=rnd()*512,py=rnd()*512,r=.35+rnd()*(isBlack?1.7:2.5),v=rnd(),alpha=.12+rnd()*.38;x.fillStyle=v>.55?'rgba(255,255,255,'+alpha+')':(isBlack?'rgba(190,190,200,':'rgba(35,30,28,')+alpha+')';x.beginPath();x.ellipse(px,py,r*(.7+rnd()),r, rnd()*Math.PI,0,Math.PI*2);x.fill()}
-  for(let i=0;i<180;i++){let px=rnd()*512,py=rnd()*512;x.fillStyle='rgba(255,255,255,'+(.12+rnd()*.35)+')';x.fillRect(px,py,1+rnd()*2,1+rnd()*2)}
+  for(let i=0;i<9200;i++){let px=rnd()*512,py=rnd()*512,r=.55+rnd()*(isBlack?2.4:3.8),v=rnd(),alpha=.22+rnd()*.52;x.fillStyle=v>.58?'rgba(245,244,238,'+alpha+')':(isBlack?'rgba(165,170,180,':'rgba(12,18,16,')+alpha+')';x.beginPath();x.ellipse(px,py,r*(.65+rnd()*1.2),r*(.7+rnd()*.9),rnd()*Math.PI,0,Math.PI*2);x.fill()}
+  for(let i=0;i<420;i++){let px=rnd()*512,py=rnd()*512;x.fillStyle='rgba(255,255,255,'+(.18+rnd()*.48)+')';x.beginPath();x.arc(px,py,.5+rnd()*1.8,0,Math.PI*2);x.fill()}
  }else if(kind==='marmore'||kind==='ultra'||kind==='quartzo'){
   if(kind==='quartzo'){for(let i=0;i<2200;i++){let px=rnd()*512,py=rnd()*512;x.fillStyle=rnd()>.5?'rgba(255,255,255,.16)':'rgba(80,75,70,.09)';x.beginPath();x.arc(px,py,.3+rnd()*1.5,0,Math.PI*2);x.fill()}}
   if(isTrav){for(let i=0;i<85;i++){let yy=rnd()*512;x.fillStyle='rgba(100,80,60,.12)';x.fillRect(0,yy,512,1+rnd()*4);for(let j=0;j<18;j++){x.beginPath();x.arc(rnd()*512,yy+(rnd()-.5)*8,1+rnd()*3,0,7);x.fill()}}}
@@ -133,14 +133,14 @@ const host=$('p3Preview');if(!host)return;
 let canvas=host.querySelector('canvas');if(!canvas){host.innerHTML='';canvas=document.createElement('canvas');canvas.style.width='100%';canvas.style.height='390px';canvas.style.display='block';canvas.style.touchAction='none';host.appendChild(canvas)}
 let ctx=canvas.getContext('2d'),w=Math.max(300,host.clientWidth-16),h=390,dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
 let A=Math.max(30,val('p3A')),B=Math.max(30,val('p3B')),D=Math.max(10,val('p3D')),H=Math.max(70,val('p3H')),T=Math.max(1,val('p3T')),rot=window.p3CanvasAngle||.72;
-let type=$('p3Type').value,mat=$('p3Mat').selectedOptions[0],name=mat?.textContent||'Pedra',color=$('p3Mat').value||'#29272b';
+let type=$('p3Type').value,select=$('p3Mat'),mat=select?.selectedOptions?.[0],name=mat?.dataset?.name||mat?.textContent||'Pedra',color=select?.value||'#29272b',kind=mat?.dataset?.kind||'granito';
 let runs=type==='l'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B-D)}]:type==='u'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B-2*D)},{x:A/2-D,z:-B/2+D,w:D,d:Math.max(D,B-2*D)}]:type==='lavatorio'?[{x:-A/2,z:-D/2,w:A,d:D},{x:A*.05,z:D*.25,w:Math.min(B,A*.55),d:D*.72}]:[{x:-A/2,z:-D/2,w:A,d:D}];let spanX=Math.max(...runs.map(r=>r.x+r.w))-Math.min(...runs.map(r=>r.x)),spanZ=Math.max(...runs.map(r=>r.z+r.d))-Math.min(...runs.map(r=>r.z));let scale=Math.min((w-90)/(spanX+spanZ*.65),(h-105)/(spanZ*.55+H*.35));scale=Math.max(.42,Math.min(scale,1.8));
 const co=Math.cos(rot),si=Math.sin(rot),cx=w/2,cy=h*.55;
 function P(x,y,z){let X=x*co-z*si,Z=x*si+z*co;return [cx+(X-Z)*.62*scale,cy+(X+Z)*.34*scale-y*.68*scale]}
 function poly(points,fill,stroke='#eee',line=1){ctx.beginPath();points.forEach((p,i)=>{let q=P(...p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}
 
 let pieces=runs.map(r=>[r.x+A/2,r.z+B/2,r.w,r.d]);let x0=-A/2,z0=-B/2;
-let fallbackStone=stoneTextureCanvas(color,mat?.selectedOptions?.[0]?.dataset.kind||'granito',name);let stonePattern=ctx.createPattern(fallbackStone,'repeat');function topColor(){return stonePattern||color}
+let fallbackStone=stoneTextureCanvas(color,kind,name);let stonePattern=ctx.createPattern(fallbackStone,'repeat');function topColor(){return stonePattern||color}
 // Modelo por contorno único: tampo, espessura, saia e frontão compartilham a mesma geometria.
 let outline=[],skirtIdx=[],backIdx=[];
 if(type==='l'){
