@@ -113,7 +113,7 @@ let runs=type==='l'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B
 const co=Math.cos(rot),si=Math.sin(rot),cx=w/2,cy=h*.55;
 function P(x,y,z){let X=x*co-z*si,Z=x*si+z*co;return [cx+(X-Z)*.62*scale,cy+(X+Z)*.34*scale-y*.68*scale]}
 function poly(points,fill,stroke='#eee',line=1){ctx.beginPath();points.forEach((p,i)=>{let q=P(...p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}
-let runs=type==='l'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B-D)}]:type==='u'?[{x:-A/2,z:-B/2,w:A,d:D},{x:-A/2,z:-B/2+D,w:D,d:Math.max(D,B-2*D)},{x:A/2-D,z:-B/2+D,w:D,d:Math.max(D,B-2*D)}]:type==='lavatorio'?[{x:-A/2,z:-D/2,w:A,d:D},{x:A*.05,z:D*.25,w:Math.min(B,A*.55),d:D*.72}]:[{x:-A/2,z:-D/2,w:A,d:D}];
+
 let pieces=runs.map(r=>[r.x+A/2,r.z+B/2,r.w,r.d]);let x0=-A/2,z0=-B/2;
 function topColor(){return color}
 pieces.forEach(([x,z,pw,pd])=>{let x1=x0+x,z1=z0+z;poly([[x1,H,z1],[x1+pw,H,z1],[x1+pw,H,z1+pd],[x1,H,z1+pd]],topColor());poly([[x1,H,z1+pd],[x1+pw,H,z1+pd],[x1+pw,H-T,z1+pd],[x1,H-T,z1+pd]],'#77727a');poly([[x1+pw,H,z1],[x1+pw,H,z1+pd],[x1+pw,H-T,z1+pd],[x1+pw,H-T,z1]],'#55515a')});
