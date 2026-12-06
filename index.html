@@ -122,8 +122,27 @@ let pieces=runs.map(r=>[r.x+A/2,r.z+B/2,r.w,r.d]);let x0=-A/2,z0=-B/2;
 function topColor(){return color}
 pieces.forEach(([x,z,pw,pd])=>{let x1=x0+x,z1=z0+z;poly([[x1,H,z1],[x1+pw,H,z1],[x1+pw,H,z1+pd],[x1,H,z1+pd]],topColor());poly([[x1,H,z1+pd],[x1+pw,H,z1+pd],[x1+pw,H-T,z1+pd],[x1,H-T,z1+pd]],'#77727a');poly([[x1+pw,H,z1],[x1+pw,H,z1+pd],[x1+pw,H-T,z1+pd],[x1+pw,H-T,z1]],'#55515a')});
 if($('p3Cabinet').checked){pieces.forEach(([x,z,pw,pd])=>{let x1=x0+x,z1=z0+z;poly([[x1,H-T,z1+pd],[x1+pw,H-T,z1+pd],[x1+pw,0,z1+pd],[x1,0,z1+pd]],'#45414b');poly([[x1+pw,H-T,z1],[x1+pw,H-T,z1+pd],[x1+pw,0,z1+pd],[x1+pw,0,z1]],'#302d36')})}
-if($('p3Skirt')?.checked){let sh=Math.max(0,val('p3SkirtH'));let x1=-A/2,z1=B/2-D;poly([[x1,H,z1],[x1+A,H,z1],[x1+A,H-sh,z1],[x1,H-sh,z1]],color)}
-if($('p3Back')?.checked){let fh=Math.max(0,val('p3FrontH'));let x1=-A/2,z1=-B/2;poly([[x1,H,z1],[x1+A,H,z1],[x1+A,H+fh,z1],[x1,H+fh,z1]],color)}
+// Bordas reais do contorno da bancada: evita colocar saia ou frontão atravessando o vão.
+let skirtEdges=[],backEdges=[];
+const edge=(x1,z1,x2,z2)=>({x1,z1,x2,z2});
+if(type==='l'){
+ skirtEdges=[edge(-A/2+D,-B/2+D,A/2,-B/2+D),edge(A/2,-B/2+D,A/2,B/2),edge(A/2,B/2,-A/2+D,B/2),edge(-A/2+D,B/2,-A/2+D,-B/2+D)];
+ backEdges=[edge(-A/2,-B/2,A/2,-B/2),edge(-A/2,B/2,-A/2,-B/2)];
+}else if(type==='u'){
+ skirtEdges=[edge(-A/2+D,-B/2+D,A/2-D,-B/2+D),edge(-A/2+D,-B/2+D,-A/2+D,B/2),edge(A/2-D,-B/2+D,A/2-D,B/2),edge(-A/2+D,B/2,-A/2,B/2),edge(A/2-D,B/2,A/2,B/2)];
+ backEdges=[edge(-A/2,-B/2,A/2,-B/2),edge(-A/2,-B/2,-A/2,B/2),edge(A/2,-B/2,A/2,B/2)];
+}else if(type==='lavatorio'){
+ skirtEdges=[edge(-A/2,D/2,A/2,D/2),edge(A/2,D/2,A/2,-D/2),edge(A/2,-D/2,-A/2,-D/2),edge(-A/2,-D/2,-A/2,D/2)];
+ backEdges=[edge(-A/2,-D/2,A/2,-D/2)];
+}else{
+ skirtEdges=[edge(-A/2,D/2,A/2,D/2),edge(A/2,D/2,A/2,-D/2),edge(A/2,-D/2,-A/2,-D/2)];
+ backEdges=[edge(-A/2,-D/2,A/2,-D/2)];
+}
+function edgePanel(e,y1,y2,fill,stroke='#bcb6c5'){
+ poly([[e.x1,y1,e.z1],[e.x2,y1,e.z2],[e.x2,y2,e.z2],[e.x1,y2,e.z1]],fill,stroke,1.1);
+}
+if($('p3Skirt')?.checked){let sh=Math.max(0,val('p3SkirtH'));if(sh>0)skirtEdges.forEach(e=>edgePanel(e,H,H-sh,color))}
+if($('p3Back')?.checked){let fh=Math.max(0,val('p3FrontH'));if(fh>0)backEdges.forEach(e=>edgePanel(e,H,H+fh,color,'#d4cddd'))}
 let sideH=Math.max(0,val('p3SideH')),sideD=Math.max(0,val('p3SideD'));if($('p3SideL')?.value==='sim')poly([[-A/2,H,-B/2],[-A/2+sideD,H,-B/2],[-A/2+sideD,H-sideH,-B/2],[-A/2,H-sideH,-B/2]],color);if($('p3SideR')?.value==='sim')poly([[A/2-sideD,H,-B/2],[A/2,H,-B/2],[A/2,H-sideH,-B/2],[A/2-sideD,H-sideH,-B/2]],color);
 window.p3HitTargets=[];function equipment(id,xid,zid,kind){if(!$(id).checked)return;let ew=kind==='sink'?Math.min(48,A*.28):56,ed=kind==='sink'?Math.min(34,D*.58):40;let x=Math.max(-A/2+ew/2+2,Math.min(A/2-ew/2-2,val(xid))),z=Math.max(-D/2+ed/2+2,Math.min(D/2-ed/2-2,val(zid)));let xx=x,zz=z,center=P(xx,H+3,zz);window.p3HitTargets.push({kind,xid,zid,x:center[0],y:center[1],ew,ed});if(kind==='sink'){poly([[xx-ew/2,H+1,zz-ed/2],[xx+ew/2,H+1,zz-ed/2],[xx+ew/2,H+1,zz+ed/2],[xx-ew/2,H+1,zz+ed/2]],'#252b31','#bfc2c8',2);if($('p3Faucet')?.checked){let f=P(xx+ew*.38,H+23,zz-ed*.48);ctx.strokeStyle='#d3d5da';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...P(xx+ew*.38,H+2,zz-ed*.48));ctx.lineTo(...f);ctx.lineTo(...P(xx+ew*.12,H+23,zz-ed*.48));ctx.stroke()}}else{poly([[xx-ew/2,H+2,zz-ed/2],[xx+ew/2,H+2,zz-ed/2],[xx+ew/2,H+2,zz+ed/2],[xx-ew/2,H+2,zz+ed/2]],'#111217','#777b82',2);for(let k=0;k<4;k++){let bx=xx+(k%2?13:-13),bz=zz+(k<2?-10:10),p=P(bx,H+4,bz);ctx.beginPath();ctx.arc(p[0],p[1],4,0,Math.PI*2);ctx.strokeStyle='#999da5';ctx.lineWidth=1.5;ctx.stroke()}}}
 equipment('p3Sink','p3SinkX','p3SinkZ','sink');equipment('p3Cooktop','p3CookX','p3CookZ','cook');
