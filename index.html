@@ -25,6 +25,12 @@
 #movimentar .sheet-svg{width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;display:block;object-fit:contain;touch-action:none}
 #movimentar .sheet-result{overflow:visible!important}
 #movimentar #cutResults{padding:0 2px 18px!important}
+
+/* Navegação principal no topo, em vez da barra inferior */
+main{padding-bottom:28px!important}
+.nav{position:sticky!important;top:0!important;bottom:auto!important;left:auto!important;right:auto!important;width:100%;z-index:10000;margin:0 0 16px;padding:9px 10px!important;border-top:1px solid #51465f;border-bottom:1px solid #51465f;border-radius:12px;background:#17151ff2;box-shadow:0 8px 24px #0006;scrollbar-width:none;backdrop-filter:blur(12px)}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:0 0 auto}
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
