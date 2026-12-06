@@ -1,75 +1,56 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
-<title>Marmoraria Pro</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111018"><title>Marmoraria Pro | VR</title>
 <style>
-:root{--bg:#101014;--panel:#1b1b22;--line:#34343d;--text:#f4f4f6;--muted:#aaaab5;--purple:#9b70ff;--silver:#c7c7d0}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#101014,#20202a);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:760px;margin:auto;padding:22px 16px 48px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.logo{width:54px;height:54px;border:2px solid var(--purple);border-radius:14px;display:grid;place-items:center;font-weight:900;color:white;letter-spacing:-2px;background:#17131f}.logo span{color:var(--purple)}
-h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
-h2{font-size:17px;margin:0 0 14px;color:var(--silver)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#111116;color:white;font:inherit;min-width:0}
-.full{grid-column:1/-1}.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#121218;border:1px solid var(--line);border-radius:12px;padding:13px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:20px;margin-top:5px}.final{border-color:var(--purple);background:#211a30}.final strong{color:#c5aaff;font-size:25px}
-button{border:0;border-radius:11px;padding:13px 16px;background:var(--purple);color:#100d17;font-weight:800;font-size:15px;width:100%;margin-top:12px}
-.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.results{grid-template-columns:1fr 1fr}.metric strong{font-size:18px}}
-</style>
-</head>
-<body>
-<main>
-<header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="sub">Orçamentos • VR Vinícius Ricardo</div></div></header>
-<section class="card">
-<h2>Dados do orçamento</h2>
-<div class="grid">
-<div class="full"><label for="cliente">Cliente / serviço</label><input id="cliente" placeholder="Ex.: Bancada da cozinha"></div>
-<div><label for="tipo">Tipo de cálculo</label><select id="tipo"><option value="un">Por peça / empreitada</option><option value="ml">Metro linear</option><option value="m2">Metro quadrado</option></select></div>
-<div><label for="qtd">Quantidade</label><input id="qtd" type="number" min="0" step="0.01" value="1"></div>
-<div><label for="custo">Custo unitário (R$)</label><input id="custo" type="number" min="0" step="0.01" value="0"></div>
-<div><label for="material">Materiais adicionais (R$)</label><input id="material" type="number" min="0" step="0.01" value="0"></div>
-<div><label for="mao">Mão de obra (R$)</label><input id="mao" type="number" min="0" step="0.01" value="0"></div>
-<div><label for="outros">Outros custos (R$)</label><input id="outros" type="number" min="0" step="0.01" value="0"></div>
-<div><label for="lucro">Lucro desejado (%)</label><input id="lucro" type="number" min="0" step="0.1" value="30"></div>
-</div>
-</section>
-<section class="card">
-<h2>Resultado automático</h2>
-<div class="results">
-<div class="metric"><small>Custo base</small><strong id="base">R$ 0,00</strong></div>
-<div class="metric"><small>Lucro</small><strong id="valorLucro">R$ 0,00</strong></div>
-<div class="metric"><small>Custo total</small><strong id="total">R$ 0,00</strong></div>
-<div class="metric final"><small>Preço final sugerido</small><strong id="final">R$ 0,00</strong></div>
-</div>
-<button type="button" onclick="window.print()">Imprimir / salvar orçamento em PDF</button>
-<p class="note">Os valores são recalculados enquanto você digita. O preço sugerido é calculado somando o lucro percentual sobre o custo total. Esta primeira versão salva os dados apenas durante o uso nesta página; ainda não possui conta nem armazenamento em nuvem.</p>
-</section>
+:root{color-scheme:dark;--bg:#101014;--panel:#1c1b24;--line:#383541;--txt:#f7f5fb;--muted:#aaa5b5;--purple:#a77bff;--green:#63d6a1;--red:#ff818b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#101014,#211a2c);color:var(--txt);font:15px system-ui,-apple-system,Arial}main{max-width:1050px;margin:auto;padding:20px 14px 60px}.brand{display:flex;align-items:center;gap:12px;margin:4px 0 18px}.logo{width:52px;height:52px;border:2px solid var(--purple);border-radius:15px;display:grid;place-items:center;font-weight:900;font-size:21px}.logo span{color:var(--purple)}h1{font-size:23px;margin:0}.muted{color:var(--muted);font-size:13px}.nav{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}.nav button{white-space:nowrap;width:auto;margin:0;padding:10px 13px}.card{background:#1c1b24;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.stat{background:#24212e;border:1px solid var(--line);border-radius:13px;padding:13px}.stat b{display:block;font-size:20px;margin-top:5px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111018;color:var(--txt);font:inherit}textarea{min-height:70px}button{border:0;border-radius:10px;padding:12px 15px;background:var(--purple);color:#160f24;font-weight:750;font-size:14px;cursor:pointer;margin:10px 6px 0 0}button.secondary{background:#393443;color:white}button.danger{background:#63313c;color:white}.actions{display:flex;flex-wrap:wrap;gap:6px}.actions button{margin:5px 4px 0 0}.hidden{display:none}.total{font-size:25px;font-weight:800;color:var(--green)}.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.item strong{display:block}.pill{font-size:12px;color:var(--purple)}canvas{width:100%;height:220px;display:block;background:#15131c;border-radius:12px;margin-top:8px}.empty{color:var(--muted);padding:15px 0}h2{font-size:18px;margin:0 0 8px}@media print{.nav,.actions,button{display:none!important}body{background:white;color:#111}.card{background:white;color:#111;border:1px solid #ddd}input,select,textarea{border:0;color:#111}}
+</style></head>
+<body><main>
+<header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">Gestão de serviços • Orçamentos • Financeiro</div></div></header>
+<nav class="nav">
+<button onclick="show('inicio')">Início</button><button onclick="show('orc')">Orçamentos</button><button onclick="show('cli')">Clientes</button><button onclick="show('agenda')">Agenda</button><button onclick="show('fin')">Financeiro</button><button onclick="show('backup')">Backup</button>
+</nav>
+<section id="inicio"><div class="stats">
+<div class="stat"><span class="muted">Receitas</span><b id="sIn">R$ 0,00</b></div><div class="stat"><span class="muted">Despesas</span><b id="sOut">R$ 0,00</b></div><div class="stat"><span class="muted">Saldo</span><b id="sBal">R$ 0,00</b></div><div class="stat"><span class="muted">Orçamentos</span><b id="sQuotes">0</b></div></div>
+<div class="card"><h2>Entradas x despesas</h2><canvas id="chart1" width="900" height="220"></canvas></div><div class="card"><h2>Despesas por categoria</h2><canvas id="chart2" width="900" height="220"></canvas></div></section>
+<section id="orc" class="hidden"><div class="card"><h2>Novo orçamento</h2><div class="grid">
+<div><label>Cliente</label><select id="qClient"></select></div><div><label>Descrição do serviço</label><input id="qDesc" placeholder="Ex.: bancada de cozinha"></div>
+<div><label>Tipo de cobrança</label><select id="qType"><option value="empreitada">Empreitada / valor fechado</option><option value="metro">Metro linear</option><option value="m2">Metro quadrado</option><option value="peca">Por peça</option></select></div><div><label>Quantidade</label><input id="qQty" type="number" min="0" step=".01" value="1"></div>
+<div><label>Custo de material (R$)</label><input id="qMat" type="number" min="0" step=".01" value="0"></div><div><label>Mão de obra (R$)</label><input id="qLab" type="number" min="0" step=".01" value="0"></div>
+<div><label>Outros custos (R$)</label><input id="qOther" type="number" min="0" step=".01" value="0"></div><div><label>Lucro desejado (%)</label><input id="qProfit" type="number" min="0" step=".1" value="30"></div></div>
+<label>Observações</label><textarea id="qNotes" placeholder="Prazo, acabamento, condições..."></textarea>
+<div class="card"><div class="muted">Custo total</div><div id="qCost">R$ 0,00</div><div class="muted">Preço final calculado</div><div class="total" id="qFinal">R$ 0,00</div></div>
+<div class="actions"><button onclick="saveQuote()">Salvar orçamento</button><button class="secondary" onclick="printQuote()">Imprimir / PDF</button><button class="secondary" onclick="clearQuote()">Limpar</button></div></div><div class="card"><h2>Orçamentos salvos</h2><div id="quoteList"></div></div></section>
+<section id="cli" class="hidden"><div class="card"><h2>Cadastro de clientes</h2><div class="grid"><div><label>Nome</label><input id="cName"></div><div><label>Telefone / WhatsApp</label><input id="cPhone" placeholder="(00) 00000-0000"></div><div><label>Endereço</label><input id="cAddress"></div></div><label>Observações</label><textarea id="cNotes"></textarea><button onclick="saveClient()">Salvar cliente</button></div><div class="card"><h2>Clientes cadastrados</h2><div id="clientList"></div></div></section>
+<section id="agenda" class="hidden"><div class="card"><h2>Agendar serviço</h2><div class="grid"><div><label>Serviço</label><input id="aTitle" placeholder="Medição, instalação, entrega..."></div><div><label>Cliente</label><select id="aClient"></select></div><div><label>Data</label><input id="aDate" type="date"></div><div><label>Horário</label><input id="aTime" type="time"></div></div><label>Local / observações</label><textarea id="aNotes"></textarea><button onclick="saveAgenda()">Salvar compromisso</button></div><div class="card"><h2>Agenda</h2><div id="agendaList"></div></div></section>
+<section id="fin" class="hidden"><div class="card"><h2>Lançamento financeiro</h2><div class="grid"><div><label>Tipo</label><select id="fType"><option value="in">Entrada</option><option value="out">Despesa</option></select></div><div><label>Descrição</label><input id="fDesc"></div><div><label>Categoria</label><input id="fCat" placeholder="Ex.: combustível, material, instalação"></div><div><label>Valor (R$)</label><input id="fValue" type="number" min="0" step=".01"></div><div><label>Data</label><input id="fDate" type="date"></div></div><button onclick="saveFinance()">Adicionar lançamento</button></div><div class="card"><h2>Movimentações</h2><div id="financeList"></div></div></section>
+<section id="backup" class="hidden"><div class="card"><h2>Backup dos seus dados</h2><p class="muted">Os dados ficam salvos neste navegador. Exporte um backup para guardar ou transferir para outro aparelho.</p><button onclick="exportData()">Baixar backup</button><label>Restaurar backup JSON</label><input id="restoreFile" type="file" accept="application/json"><button onclick="importData()">Importar backup</button></div><div class="card"><h2>Sobre o armazenamento</h2><p class="muted">Esta versão salva informações localmente no navegador do aparelho. Para usar os mesmos dados em outros aparelhos, faça exportação e importação do backup. Sincronização em nuvem e login ainda precisam ser implementados.</p></div></section>
 </main>
 <script>
-(function(){
- const ids=['tipo','qtd','custo','material','mao','outros','lucro'];
- const el=id=>document.getElementById(id);
- const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number.isFinite(n)?n:0);
- function calc(){
-   const q=Math.max(0,Number(el('qtd').value)||0);
-   const unit=Math.max(0,Number(el('custo').value)||0);
-   const material=Math.max(0,Number(el('material').value)||0);
-   const mao=Math.max(0,Number(el('mao').value)||0);
-   const outros=Math.max(0,Number(el('outros').value)||0);
-   const pct=Math.max(0,Number(el('lucro').value)||0);
-   const base=unit*q;
-   const total=base+material+mao+outros;
-   const lucro=total*pct/100;
-   el('base').textContent=money(base);
-   el('valorLucro').textContent=money(lucro);
-   el('total').textContent=money(total);
-   el('final').textContent=money(total+lucro);
- }
- ids.forEach(id=>{el(id).addEventListener('input',calc);el(id).addEventListener('change',calc)});
- calc();
-})();
-</script>
-</body>
-</html>
+const KEY='vr_marmoraria_pro_v3';let db=JSON.parse(localStorage.getItem(KEY)||'{"clients":[],"quotes":[],"agenda":[],"finance":[]}');let editClient=null;
+const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), val=id=>Number($(id).value)||0, esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');render()}
+function calc(){let cost=val('qMat')+val('qLab')+val('qOther');let final=cost*(1+val('qProfit')/100);$('qCost').textContent=money(cost);$('qFinal').textContent=money(final);return {cost,final}}
+['qMat','qLab','qOther','qProfit','qQty','qType'].forEach(id=>$(id).addEventListener('input',calc));
+function options(){let opts='<option value="">Selecione</option>'+db.clients.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');$('qClient').innerHTML=opts;$('aClient').innerHTML=opts}
+function saveQuote(){let x=calc(),q={id:Date.now(),client:$('qClient').value,desc:$('qDesc').value,type:$('qType').value,qty:val('qQty'),mat:val('qMat'),lab:val('qLab'),other:val('qOther'),profit:val('qProfit'),notes:$('qNotes').value,cost:x.cost,final:x.final,date:new Date().toISOString()};if(!q.desc.trim())return alert('Informe a descrição do serviço.');db.quotes.unshift(q);persist();alert('Orçamento salvo!')}
+function clearQuote(){['qDesc','qNotes'].forEach(i=>$(i).value='');['qMat','qLab','qOther'].forEach(i=>$(i).value=0);$('qQty').value=1;$('qProfit').value=30;calc()}
+function printQuote(){let c=db.clients.find(c=>c.id==$('qClient').value);if(!$('qDesc').value)return alert('Preencha a descrição primeiro.');let x=calc(),w=window.open('','_blank');w.document.write('<h1>Marmoraria Pro • VR</h1><h2>Orçamento</h2><p>Cliente: '+esc(c?.name||'Não informado')+'</p><p>Serviço: '+esc($('qDesc').value)+'</p><p>Quantidade: '+val('qQty')+'</p><p>Observações: '+esc($('qNotes').value)+'</p><h2>Valor: '+money(x.final)+'</h2><p>Obrigado pela preferência!</p>');w.document.close();w.print()}
+function saveClient(){let name=$('cName').value.trim();if(!name)return alert('Informe o nome do cliente.');db.clients.push({id:String(Date.now()),name,phone:$('cPhone').value,address:$('cAddress').value,notes:$('cNotes').value});['cName','cPhone','cAddress','cNotes'].forEach(i=>$(i).value='');persist()}
+function saveAgenda(){if(!$('aTitle').value.trim()||!$('aDate').value)return alert('Informe o serviço e a data.');db.agenda.push({id:Date.now(),title:$('aTitle').value,client:$('aClient').value,date:$('aDate').value,time:$('aTime').value,notes:$('aNotes').value});['aTitle','aDate','aTime','aNotes'].forEach(i=>$(i).value='');persist()}
+function saveFinance(){if(!val('fValue')||!$('fDesc').value.trim())return alert('Informe descrição e valor.');db.finance.unshift({id:Date.now(),type:$('fType').value,desc:$('fDesc').value,cat:$('fCat').value||'Outros',value:val('fValue'),date:$('fDate').value||new Date().toISOString().slice(0,10)});['fDesc','fCat','fValue'].forEach(i=>$(i).value='');persist()}
+function del(kind,id){if(confirm('Excluir este registro?')){db[kind]=db[kind].filter(x=>x.id!=id);persist()}}
+function render(){options();let inc=db.finance.filter(x=>x.type==='in').reduce((a,x)=>a+x.value,0),out=db.finance.filter(x=>x.type==='out').reduce((a,x)=>a+x.value,0);$('sIn').textContent=money(inc);$('sOut').textContent=money(out);$('sBal').textContent=money(inc-out);$('sQuotes').textContent=db.quotes.length;
+$('clientList').innerHTML=db.clients.map(c=>'<div class="item"><strong>'+esc(c.name)+'</strong><span class="muted">'+esc(c.phone)+' • '+esc(c.address)+'</span><div class="muted">'+esc(c.notes)+'</div><button class="danger" onclick="del(\'clients\',\''+c.id+'\')">Excluir</button></div>').join('')||'<div class="empty">Nenhum cliente cadastrado.</div>';
+$('quoteList').innerHTML=db.quotes.map(q=>'<div class="item"><strong>'+esc(q.desc)+'</strong><span class="muted">'+(db.clients.find(c=>c.id==q.client)?.name||'Sem cliente')+' • '+q.type+'</span><b>'+money(q.final)+'</b><button class="danger" onclick="del(\'quotes\','+q.id+')">Excluir</button></div>').join('')||'<div class="empty">Nenhum orçamento salvo.</div>';
+$('agendaList').innerHTML=db.agenda.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(a=>'<div class="item"><strong>'+esc(a.title)+'</strong><span class="muted">'+a.date+' '+esc(a.time)+' • '+esc(db.clients.find(c=>c.id==a.client)?.name||'')+'</span><div>'+esc(a.notes)+'</div><button class="danger" onclick="del(\'agenda\','+a.id+')">Excluir</button></div>').join('')||'<div class="empty">Nenhum compromisso.</div>';
+$('financeList').innerHTML=db.finance.map(f=>'<div class="item"><strong>'+esc(f.desc)+' • '+money(f.value)+'</strong><span class="muted">'+(f.type==='in'?'Entrada':'Despesa')+' • '+esc(f.cat)+' • '+f.date+'</span><button class="danger" onclick="del(\'finance\','+f.id+')">Excluir</button></div>').join('')||'<div class="empty">Nenhum lançamento.</div>';charts()}
+function bars(canvas,items){let c=$(canvas),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let max=Math.max(1,...items.map(x=>x.v));items.forEach((it,i)=>{let x=35+i*(w-70)/Math.max(1,items.length),bh=(h-55)*it.v/max;ctx.fillStyle=it.color;ctx.fillRect(x,h-35-bh,Math.min(100,(w-80)/Math.max(1,items.length)-10),bh);ctx.fillStyle='#eee';ctx.font='13px system-ui';ctx.fillText(it.label,x,h-13);ctx.fillText(money(it.v),x,h-42-bh)})}
+function charts(){let i=db.finance.filter(x=>x.type==='in').reduce((a,x)=>a+x.value,0),o=db.finance.filter(x=>x.type==='out').reduce((a,x)=>a+x.value,0);bars('chart1',[{label:'Entradas',v:i,color:'#63d6a1'},{label:'Despesas',v:o,color:'#ff818b'}]);let cats={};db.finance.filter(x=>x.type==='out').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.value);let arr=Object.entries(cats).map(([label,v])=>({label:label.slice(0,13),v,color:'#a77bff'}));bars('chart2',arr.length?arr:[{label:'Sem despesas',v:0,color:'#a77bff'}])}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-marmoraria-pro.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(){let f=$('restoreFile').files[0];if(!f)return alert('Escolha o arquivo de backup.');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.clients||!d.quotes||!d.finance||!d.agenda)throw 0;if(confirm('Substituir os dados atuais pelo backup?')){db=d;persist();alert('Backup restaurado!')}}catch(e){alert('Arquivo de backup inválido.')}};r.readAsText(f)}
+$('fDate').value=new Date().toISOString().slice(0,10);$('aDate').value=new Date().toISOString().slice(0,10);calc();render();
+</script></body></html>
