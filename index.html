@@ -20,6 +20,7 @@
 #movimentar .sheet-result button{margin:4px 0;padding:10px 12px}
 #movimentar #cutResults>.actions{position:sticky;bottom:0;background:#111018;padding:10px 0 6px;z-index:2}
 @media(orientation:landscape){#movimentar .sheet-svg{max-height:48vh}}
+#movimentar .sheet-svg{touch-action:none!important;pointer-events:auto}#movimentar .sheet-svg [data-cut-piece]{touch-action:none!important;pointer-events:all;cursor:grab;user-select:none;-webkit-user-select:none}#movimentar .sheet-svg [data-cut-piece]:active{cursor:grabbing}
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
@@ -92,8 +93,7 @@ function renderEditableSheets(){
  const sw=val('sheetW'),sh=val('sheetH'),m=val('sheetMargin'),uw=sw-2*m,uh=sh-2*m,colors=['#a77bff','#63d6a1','#f3bd69','#6cb8ff','#ff818b','#d6a5ed'];
  host.innerHTML=cutResults.map((sheet,si)=>{
   const rects=sheet.items.map((p,pi)=>{const w=p.rot?p.h:p.w,h=p.rot?p.w:p.h,x=m+p.x,y=m+p.y,c=colors[pi%colors.length],key=si+'-'+pi;return '<rect data-cut-piece="1" data-sheet="'+si+'" data-piece="'+pi+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+c+'" fill-opacity=".3" stroke="'+c+'" stroke-width="1.5"/><text data-cut-label="'+key+'" x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" fill="#fff" font-size="'+Math.max(4,Math.min(9,Math.min(w,h)/7))+'" text-anchor="middle" pointer-events="none">'+esc(p.name).slice(0,18)+'</text><text data-cut-size="'+key+'" x="'+(x+w/2)+'" y="'+(y+h/2+7)+'" fill="#fff" font-size="'+Math.max(3.5,Math.min(7,Math.min(w,h)/9))+'" text-anchor="middle" pointer-events="none">'+w+' × '+h+'</text>'}).join('');
-  const controls=sheet.items.map((p,pi)=>'<div class="item"><strong>'+esc(p.name)+' — '+(p.rot?p.h+' × '+p.w:p.w+' × '+p.h)+' cm</strong><label>Destino da peça</label><div class="actions"><select id="moveSheet_'+si+'_'+pi+'" style="max-width:150px">'+cutResults.map((_,j)=>'<option value="'+j+'" '+(j===si?'selected':'')+'>Chapa '+(j+1)+'</option>').join('')+'</select><button class="secondary" onclick="moveCutPiece('+si+','+pi+')">Mover peça</button></div></div>').join('');
-  return '<div class="sheet-result"><b>Chapa '+(si+1)+'</b><span class="muted"> • '+sheet.items.length+' peças</span><svg class="sheet-svg" viewBox="0 0 '+sw+' '+sh+'" preserveAspectRatio="xMidYMid meet"><rect x="'+m+'" y="'+m+'" width="'+uw+'" height="'+uh+'" fill="#292633" stroke="#aaa" stroke-dasharray="2 1"/> '+rects+'</svg><div class="cut-legend">Área útil: '+uw+' × '+uh+' cm</div><div class="card" style="margin-top:8px"><b>Peças desta chapa</b>'+(controls||'<p class="muted">Nenhuma peça nesta chapa ainda.</p>')+'</div></div>';
+  return '<div class="sheet-result"><b>Chapa '+(si+1)+'</b><span class="muted"> • '+sheet.items.length+' peças</span><p class="muted">Toque e arraste as peças para qualquer posição livre dentro da chapa.</p><svg class="sheet-svg" viewBox="0 0 '+sw+' '+sh+'" preserveAspectRatio="xMidYMid meet"><rect x="'+m+'" y="'+m+'" width="'+uw+'" height="'+uh+'" fill="#292633" stroke="#aaa" stroke-dasharray="2 1"/> '+rects+'</svg><div class="cut-legend">Área útil: '+uw+' × '+uh+' cm</div></div>';
  }).join('')+'<div class="actions"><button onclick="addManualCutSheet()">+ Abrir mais uma chapa</button></div>';
 }
 function addManualCutSheet(){cutResults.push({items:[],free:[{x:0,y:0,w:Math.max(0,val('sheetW')-2*val('sheetMargin')),h:Math.max(0,val('sheetH')-2*val('sheetMargin'))}]});renderEditableSheets();}
@@ -107,43 +107,39 @@ function moveCutPiece(from,index){
 
 let cutDragState=null;
 (function enableManualCutDragging(){
- const host=$('cutResults');if(!host||host.dataset.manualDrag==='3')return;host.dataset.manualDrag='3';
+ const host=$('cutResults');if(!host||host.dataset.manualDrag==='4')return;host.dataset.manualDrag='4';
  function pointInSvg(svg,clientX,clientY){const pt=svg.createSVGPoint();pt.x=clientX;pt.y=clientY;const matrix=svg.getScreenCTM();return matrix?pt.matrixTransform(matrix.inverse()):{x:0,y:0}}
+ function dims(p){return {w:p.rot?p.h:p.w,h:p.rot?p.w:p.h}}
  host.addEventListener('pointerdown',e=>{
   const rect=e.target.closest('[data-cut-piece]');if(!rect)return;
   const svg=rect.closest('svg');if(!svg)return;
   const si=Number(rect.dataset.sheet),pi=Number(rect.dataset.piece),p=cutResults[si]?.items[pi];if(!p)return;
   e.preventDefault();e.stopPropagation();
   const pt=pointInSvg(svg,e.clientX,e.clientY),margin=val('sheetMargin');
-  cutDragState={pointer:e.pointerId,rect,svg,si,pi,startX:pt.x,startY:pt.y,origX:p.x,origY:p.y,margin,moved:false};
+  cutDragState={pointer:e.pointerId,rect,svg,si,pi,startX:pt.x,startY:pt.y,origX:p.x,origY:p.y,margin};
   rect.style.opacity='1';rect.style.stroke='#fff';rect.style.strokeWidth='4';
-  try{host.setPointerCapture(e.pointerId)}catch(_){}
+  try{rect.setPointerCapture(e.pointerId)}catch(_){}
  },{passive:false});
  host.addEventListener('pointermove',e=>{
   const d=cutDragState;if(!d||e.pointerId!==d.pointer)return;e.preventDefault();
-  const sh=cutResults[d.si],p=sh?.items[d.pi];if(!p)return;
-  const pt=pointInSvg(d.svg,e.clientX,e.clientY),sw=val('sheetW'),sheetH=val('sheetH');
+  const sheet=cutResults[d.si],p=sheet?.items[d.pi];if(!p)return;
+  const pt=pointInSvg(d.svg,e.clientX,e.clientY),sw=val('sheetW'),sheetH=val('sheetH'),size=dims(p);
   const snap=v=>Math.round(v*2)/2;
-  const nx=Math.max(0,Math.min(sw-2*d.margin-p.w,snap(d.origX+pt.x-d.startX)));
-  const ny=Math.max(0,Math.min(sheetH-2*d.margin-p.h,snap(d.origY+pt.y-d.startY)));
+  const nx=Math.max(0,Math.min(sw-2*d.margin-size.w,snap(d.origX+pt.x-d.startX)));
+  const ny=Math.max(0,Math.min(sheetH-2*d.margin-size.h,snap(d.origY+pt.y-d.startY)));
   const kerf=Math.max(0,val('sheetKerf'));
-  let collision=false;
-  for(let k=0;k<sh.items.length;k++){if(k===d.pi)continue;const q=sh.items[k];
-   const overlap=nx<q.x+q.w+kerf*.5&&nx+p.w+kerf*.5>q.x&&ny<q.y+q.h+kerf*.5&&ny+p.h+kerf*.5>q.y;
-   if(overlap){collision=true;break}
-  }
+  const collision=sheet.items.some((q,k)=>{if(k===d.pi)return false;const z=dims(q);return nx<q.x+z.w+kerf*.5&&nx+size.w+kerf*.5>q.x&&ny<q.y+z.h+kerf*.5&&ny+size.h+kerf*.5>q.y});
   d.rect.style.opacity=collision?'.55':'1';if(collision)return;
-  d.moved=true;p.x=nx;p.y=ny;
+  p.x=nx;p.y=ny;
   const x=d.margin+nx,y=d.margin+ny;d.rect.setAttribute('x',x);d.rect.setAttribute('y',y);
   const key=d.si+'-'+d.pi;
   for(const el of d.svg.querySelectorAll('[data-cut-label="'+key+'"],[data-cut-size="'+key+'"]')){
-   el.setAttribute('x',x+p.w/2);el.setAttribute('y',y+p.h/2+(el.hasAttribute('data-cut-size')?7:-2));
+   el.setAttribute('x',x+size.w/2);el.setAttribute('y',y+size.h/2+(el.hasAttribute('data-cut-size')?7:-2));
   }
  },{passive:false});
  function finish(e){const d=cutDragState;if(!d||e.pointerId!==d.pointer)return;d.rect.style.cursor='grab';d.rect.style.opacity='1';d.rect.style.stroke='';d.rect.style.strokeWidth='';cutDragState=null}
  host.addEventListener('pointerup',finish);host.addEventListener('pointercancel',finish);host.addEventListener('lostpointercapture',finish);
 })();
-
 let sheetPhotoData='';$('sheetImage').addEventListener('change',e=>{let f=e.target.files&&e.target.files[0];if(!f){sheetPhotoData='';$('sheetImageStatus').textContent='Sem imagem de fundo.';return}if(!f.type.startsWith('image/')){alert('Escolha uma imagem.');return}let reader=new FileReader();reader.onload=()=>{sheetPhotoData=String(reader.result||'');$('sheetImageStatus').textContent='Imagem carregada: '+f.name+' • será usada como fundo do desenho.';if(cutResults.length)calculateCutLayout(false)};reader.readAsDataURL(f)});
 function autoCutCalculate(){let rows=[...document.querySelectorAll('.piece-row')];if(!rows.length)return;let ready=rows.some(r=>Number(r.querySelector('.cp-w').value)>0&&Number(r.querySelector('.cp-h').value)>0&&Number(r.querySelector('.cp-q').value)>0);if(ready)calculateCutLayout(false)}
 document.addEventListener('input',e=>{if(e.target.closest('.piece-row')||['sheetW','sheetH','sheetMargin','sheetKerf'].includes(e.target.id))autoCutCalculate()});$('allowRotate').addEventListener('change',autoCutCalculate);
