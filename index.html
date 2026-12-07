@@ -143,7 +143,7 @@ function findCutPosition(sheet,piece,kerf,rotate){
    const short=Math.min(right,bottom),long=Math.max(right,bottom);
    // Prioriza posições no alto e à esquerda, desempata pelo melhor encaixe.
    const score=(y+ah)*100000+(x+aw)*1000+short*10+long;
-   if(!best||score<best.score)best={x,y,w,h,aw,ah,rot,short,long,score,freeIndex:0};
+   if(!best||score<best.score)best={x,y,aw,ah,rot,short,long,score,freeIndex:0};
   }
  }
  return best;
