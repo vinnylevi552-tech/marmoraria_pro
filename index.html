@@ -97,13 +97,20 @@ function addCutPiece(name='',w='',h='',qty=1){let id=++cutPieceCounter,el=docume
 function clearCutLayout(){$('cutPieces').innerHTML='';addCutPiece();$('cutSummary').textContent='Adicione as peças para calcular o aproveitamento.';$('cutResults').innerHTML='';cutResults=[]}
 function loadCutExample(){$('cutPieces').innerHTML='';addCutPiece('Bancada',200,60,1);addCutPiece('Frontão',200,10,1);addCutPiece('Lateral',90,60,2);addCutPiece('Saia',150,10,2);$('cutSummary').textContent='Exemplo carregado. Confira e ajuste as medidas antes de calcular.';$('cutResults').innerHTML=''}
 function splitFreeRects(free,used,freeIndex){
- // Particionamento guilhotina: os espaços livres nunca se sobrepõem.
- const next=free.filter((_,i)=>i!==freeIndex),r=free[freeIndex];
- if(!r)return free;
- const rightW=r.w-used.w,rightH=used.h,bottomW=r.w,bottomH=r.h-used.h;
- if(rightW>0.001&&rightH>0.001)next.push({x:r.x+used.w,y:r.y,w:rightW,h:rightH});
- if(bottomW>0.001&&bottomH>0.001)next.push({x:r.x,y:r.y+used.h,w:bottomW,h:bottomH});
- return next;
+ // MaxRects: divide todos os espaços que cruzam a peça; espaços livres podem se sobrepor,
+ // mas a checagem de colisão em findCutPosition impede sobreposição entre peças.
+ let next=[];
+ for(const r of free){
+  const intersects=used.x<r.x+r.w-1e-7&&used.x+used.w>r.x+1e-7&&used.y<r.y+r.h-1e-7&&used.y+used.h>r.y+1e-7;
+  if(!intersects){next.push(r);continue}
+  if(used.x>r.x+1e-7)next.push({x:r.x,y:r.y,w:used.x-r.x,h:r.h});
+  if(used.x+used.w<r.x+r.w-1e-7)next.push({x:used.x+used.w,y:r.y,w:r.x+r.w-(used.x+used.w),h:r.h});
+  if(used.y>r.y+1e-7)next.push({x:r.x,y:r.y,w:r.w,h:used.y-r.y});
+  if(used.y+used.h<r.y+r.h-1e-7)next.push({x:r.x,y:used.y+used.h,w:r.w,h:r.y+r.h-(used.y+used.h)});
+ }
+ // Remove espaços vazios, duplicados e totalmente contidos em outros.
+ next=next.filter(r=>r.w>0.001&&r.h>0.001);
+ return next.filter((r,i)=>!next.some((q,j)=>i!==j&&r.x>=q.x-1e-7&&r.y>=q.y-1e-7&&r.x+r.w<=q.x+q.w+1e-7&&r.y+r.h<=q.y+q.h+1e-7&&(q.w*q.h>r.w*r.h+1e-7||j<i)));
 }
 function findCutPosition(sheet,piece,kerf,rotate){
  let best=null;
@@ -113,14 +120,14 @@ function findCutPosition(sheet,piece,kerf,rotate){
   for(const rot of modes){
    const w=rot?piece.h:piece.w,h=rot?piece.w:piece.h,aw=w+kerf,ah=h+kerf;
    if(aw>r.w+1e-7||ah>r.h+1e-7)continue;
-   // Verificação final contra todas as peças já colocadas: nunca aceitar sobreposição.
    const collision=sheet.items.some(q=>{
-    const qw=Math.max(q.aw??((q.rot?q.h:q.w)+kerf),(q.rot?q.h:q.w)+kerf),qh=Math.max(q.ah??((q.rot?q.w:q.h)+kerf),(q.rot?q.w:q.h)+kerf);
+    const qw=(q.rot?q.h:q.w)+kerf,qh=(q.rot?q.w:q.h)+kerf;
     return r.x<q.x+qw-1e-7&&r.x+aw>q.x+1e-7&&r.y<q.y+qh-1e-7&&r.y+ah>q.y+1e-7;
    });
    if(collision)continue;
-   const lh=r.h-ah,lw=r.w-aw,short=Math.min(lh,lw),long=Math.max(lh,lw);
-   if(!best||short<best.short||(short===best.short&&long<best.long))best={x:r.x,y:r.y,w,h,aw,ah,rot,short,long,freeIndex:ri};
+   const dw=r.w-aw,dh=r.h-ah,short=Math.min(dw,dh),long=Math.max(dw,dh),area=r.w*r.h-aw*ah;
+   const score=short*100000+long*100+area*.001;
+   if(!best||score<best.score)best={x:r.x,y:r.y,w,h,aw,ah,rot,short,long,score,freeIndex:ri};
   }
  }
  return best;
@@ -133,9 +140,20 @@ function renderEditableSheets(){
  const sw=val('sheetW'),sh=val('sheetH'),m=val('sheetMargin'),uw=sw-2*m,uh=sh-2*m,colors=['#a77bff','#63d6a1','#f3bd69','#6cb8ff','#ff818b','#d6a5ed'];
  host.innerHTML=cutResults.map((sheet,si)=>{
   const rects=sheet.items.map((p,pi)=>{const w=p.rot?p.h:p.w,h=p.rot?p.w:p.h,x=m+p.x,y=m+p.y,c=colors[pi%colors.length],key=si+'-'+pi;return '<rect data-cut-piece="1" data-sheet="'+si+'" data-piece="'+pi+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+c+'" fill-opacity=".3" stroke="'+c+'" stroke-width="1.5"/><text data-cut-label="'+key+'" x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" fill="#fff" font-size="'+Math.max(4,Math.min(9,Math.min(w,h)/7))+'" text-anchor="middle" pointer-events="none">'+esc(p.name).slice(0,18)+'</text><text data-cut-size="'+key+'" x="'+(x+w/2)+'" y="'+(y+h/2+7)+'" fill="#fff" font-size="'+Math.max(3.5,Math.min(7,Math.min(w,h)/9))+'" text-anchor="middle" pointer-events="none">'+w+' × '+h+'</text>'}).join('');
-  return '<div class="sheet-result"><b>Chapa '+(si+1)+'</b><span class="muted"> • '+sheet.items.length+' peças</span><p class="muted">Toque e arraste as peças para qualquer posição livre dentro da chapa.</p><svg class="sheet-svg" width="'+sw+'" height="'+sh+'" viewBox="0 0 '+sw+' '+sh+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Chapa com medidas proporcionais"><rect x="'+m+'" y="'+m+'" width="'+uw+'" height="'+uh+'" fill="#292633" stroke="#aaa" stroke-dasharray="2 1"/> '+rects+'</svg><div class="cut-legend">Área útil: '+uw+' × '+uh+' cm</div></div>';
+  const controls=sheet.items.map((p,pi)=>'<button class="secondary" onclick="rotateCutPiece('+si+','+pi+')">↻ Girar '+esc(p.name).slice(0,16)+' ('+(p.rot?p.h+' × '+p.w:p.w+' × '+p.h)+')</button>').join('');
+  return '<div class="sheet-result"><b>Chapa '+(si+1)+'</b><span class="muted"> • '+sheet.items.length+' peças</span><p class="muted">Arraste uma peça ou use o botão para girá-la 90°.</p><svg class="sheet-svg" width="'+sw+'" height="'+sh+'" viewBox="0 0 '+sw+' '+sh+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Chapa com medidas proporcionais"><rect x="'+m+'" y="'+m+'" width="'+uw+'" height="'+uh+'" fill="#292633" stroke="#aaa" stroke-dasharray="2 1"/> '+rects+'</svg><div class="actions" style="margin-top:8px">'+controls+'</div><div class="cut-legend">Área útil: '+uw+' × '+uh+' cm</div></div>';
  }).join('')+'<div class="actions"><button onclick="addManualCutSheet()">+ Abrir mais uma chapa</button></div>';
 }
+function rotateCutPiece(si,pi){
+ const sheet=cutResults[si],p=sheet?.items[pi];if(!p)return;
+ const sw=val('sheetW')-2*val('sheetMargin'),sh=val('sheetH')-2*val('sheetMargin'),kerf=Math.max(0,val('sheetKerf'));
+ const w=p.rot?p.w:p.h,h=p.rot?p.h:p.w;
+ if(w>sw+1e-7||h>sh+1e-7)return alert('Essa peça girada não cabe na área útil da chapa.');
+ const collision=sheet.items.some((q,i)=>{if(i===pi)return false;const qw=q.rot?q.h:q.w,qh=q.rot?q.w:q.h;return p.x<q.x+qw+kerf*.5-1e-7&&p.x+w+kerf*.5>q.x+1e-7&&p.y<q.y+qh+kerf*.5-1e-7&&p.y+h+kerf*.5>q.y+1e-7});
+ if(collision)return alert('Não dá para girar aqui: a peça encostaria em outra. Arraste-a para um espaço livre e tente novamente.');
+ p.rot=!p.rot;p.w=p.w;p.h=p.h;p.aw=w+kerf;p.ah=h+kerf;renderEditableSheets();
+}
+
 function addManualCutSheet(){cutResults.push({items:[],free:[{x:0,y:0,w:Math.max(0,val('sheetW')-2*val('sheetMargin')),h:Math.max(0,val('sheetH')-2*val('sheetMargin'))}]});renderEditableSheets();}
 function moveCutPiece(from,index){
  const target=Number($('moveSheet_'+from+'_'+index)?.value),source=cutResults[from],p=source?.items[index],dest=cutResults[target];if(!p||!dest||target===from)return;
