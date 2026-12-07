@@ -113,21 +113,37 @@ function splitFreeRects(free,used,freeIndex){
  return next.filter((r,i)=>!next.some((q,j)=>i!==j&&r.x>=q.x-1e-7&&r.y>=q.y-1e-7&&r.x+r.w<=q.x+q.w+1e-7&&r.y+r.h<=q.y+q.h+1e-7&&(q.w*q.h>r.w*r.h+1e-7||j<i)));
 }
 function findCutPosition(sheet,piece,kerf,rotate){
+ // Busca posições pelos espaços livres e também pelas bordas das peças já colocadas.
+ // Isso evita abrir outra chapa por falha ou fragmentação da lista de espaços livres.
  let best=null;
  const modes=piece.orient==='deitada'?[false]:piece.orient==='empe'?[true]:(rotate?[false,true]:[false]);
- for(let ri=0;ri<sheet.free.length;ri++){
-  const r=sheet.free[ri];
-  for(const rot of modes){
-   const w=rot?piece.h:piece.w,h=rot?piece.w:piece.h,aw=w+kerf,ah=h+kerf;
-   if(aw>r.w+1e-7||ah>r.h+1e-7)continue;
+ const xs=new Set([0]),ys=new Set([0]);
+ for(const r of sheet.free||[]){xs.add(r.x);ys.add(r.y)}
+ for(const q of sheet.items){
+  const qw=(q.rot?q.h:q.w)+kerf,qh=(q.rot?q.w:q.h)+kerf;
+  xs.add(q.x+qw);ys.add(q.y+qh);
+ }
+ const maxW=val('sheetW')-2*val('sheetMargin'),maxH=val('sheetH')-2*val('sheetMargin');
+ for(const rot of modes){
+  const w=rot?piece.h:piece.w,h=rot?piece.w:piece.h,aw=w+kerf,ah=h+kerf;
+  if(aw>maxW+1e-7||ah>maxH+1e-7)continue;
+  const candidates=[];
+  for(const r of sheet.free||[])candidates.push([r.x,r.y]);
+  for(const x of xs)for(const y of ys)candidates.push([x,y]);
+  const seen=new Set();
+  for(const [x,y] of candidates){
+   const key=x.toFixed(5)+','+y.toFixed(5);if(seen.has(key))continue;seen.add(key);
+   if(x< -1e-7||y< -1e-7||x+aw>maxW+1e-7||y+ah>maxH+1e-7)continue;
    const collision=sheet.items.some(q=>{
     const qw=(q.rot?q.h:q.w)+kerf,qh=(q.rot?q.w:q.h)+kerf;
-    return r.x<q.x+qw-1e-7&&r.x+aw>q.x+1e-7&&r.y<q.y+qh-1e-7&&r.y+ah>q.y+1e-7;
+    return x<q.x+qw-1e-7&&x+aw>q.x+1e-7&&y<q.y+qh-1e-7&&y+ah>q.y+1e-7;
    });
    if(collision)continue;
-   const dw=r.w-aw,dh=r.h-ah,short=Math.min(dw,dh),long=Math.max(dw,dh),area=r.w*r.h-aw*ah;
-   const score=short*100000+long*100+area*.001;
-   if(!best||score<best.score)best={x:r.x,y:r.y,w,h,aw,ah,rot,short,long,score,freeIndex:ri};
+   const right=maxW-(x+aw),bottom=maxH-(y+ah);
+   const short=Math.min(right,bottom),long=Math.max(right,bottom);
+   // Prioriza posições no alto e à esquerda, desempata pelo melhor encaixe.
+   const score=(y+ah)*100000+(x+aw)*1000+short*10+long;
+   if(!best||score<best.score)best={x,y,w,h,aw,ah,rot,short,long,score,freeIndex:0};
   }
  }
  return best;
