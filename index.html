@@ -149,24 +149,69 @@ function findCutPosition(sheet,piece,kerf,rotate){
  return best;
 }
 
-function calculateCutLayout(showErrors=true){let sw=val('sheetW'),sh=val('sheetH'),margin=val('sheetMargin'),kerf=val('sheetKerf'),rotate=$('allowRotate').checked;if(sw<=0||sh<=0||margin*2>=sw||margin*2>=sh||kerf<0){if(showErrors)alert('Confira as medidas da chapa, margem e disco.');return false;}let pieces=[];document.querySelectorAll('.piece-row').forEach((r,i)=>{let name=r.querySelector('.cp-name').value.trim()||('Peça '+(i+1)),w=Number(r.querySelector('.cp-w').value),h=Number(r.querySelector('.cp-h').value),q=Math.floor(Number(r.querySelector('.cp-q').value)),orient=r.querySelector('.cp-orient')?.value||'auto';if(w>0&&h>0&&q>0)for(let n=0;n<q;n++)pieces.push({name,w,h,orient,unit:n+1})});if(!pieces.length){if(showErrors)alert('Adicione pelo menos uma peça com medidas válidas.');return false;}// Agrupa peças de dimensões iguais e escolhe um sentido comum que comporte mais unidades por chapa.
+function calculateCutLayout(showErrors=true){let sw=val('sheetW'),sh=val('sheetH'),margin=val('sheetMargin'),kerf=val('sheetKerf'),rotate=$('allowRotate').checked;if(sw<=0||sh<=0||margin*2>=sw||margin*2>=sh||kerf<0){if(showErrors)alert('Confira as medidas da chapa, margem e disco.');return false;}let pieces=[];document.querySelectorAll('.piece-row').forEach((r,i)=>{let name=r.querySelector('.cp-name').value.trim()||('Peça '+(i+1)),w=Number(r.querySelector('.cp-w').value),h=Number(r.querySelector('.cp-h').value),q=Math.floor(Number(r.querySelector('.cp-q').value)),orient=r.querySelector('.cp-orient')?.value||'auto';if(w>0&&h>0&&q>0)for(let n=0;n<q;n++)pieces.push({name,w,h,orient,unit:n+1})});if(!pieces.length){if(showErrors)alert('Adicione pelo menos uma peça com medidas válidas.');return false;}// Otimizador por tentativas: compara ordens e sentidos para o conjunto inteiro.
 let usableW=sw-2*margin,usableH=sh-2*margin;
-const groups={};
-pieces.forEach(p=>{const key=[Math.min(p.w,p.h),Math.max(p.w,p.h)].join('x');(groups[key]||(groups[key]=[])).push(p)});
-Object.values(groups).forEach(group=>{
- const p=group[0],count=group.length;
- if(group.every(x=>x.orient==='auto')&&rotate){
-  const cap=(w,h)=>Math.floor((usableW+1e-7)/(w+kerf))*Math.floor((usableH+1e-7)/(h+kerf));
-  const normal=cap(p.w,p.h),turned=cap(p.h,p.w);
-  const chosen=turned>normal;
-  group.forEach(x=>x.groupRot=chosen);
+const basePieces=pieces.map(p=>({...p}));
+function packAttempt(list){
+ const sheets=[];
+ for(const p of list){
+  let placed=false;
+  for(const shObj of sheets){
+   const pos=findCutPosition(shObj,p,kerf,rotate);
+   if(pos){shObj.items.push({...p,...pos});shObj.free=splitFreeRects(shObj.free,{x:pos.x,y:pos.y,w:pos.aw,h:pos.ah},0);placed=true;break}
+  }
+  if(!placed){
+   const sheet={items:[],free:[{x:0,y:0,w:usableW,h:usableH}]};
+   const pos=findCutPosition(sheet,p,kerf,rotate);
+   if(!pos)return null;
+   sheet.items.push({...p,...pos});sheet.free=splitFreeRects(sheet.free,{x:pos.x,y:pos.y,w:pos.aw,h:pos.ah},0);sheets.push(sheet);
+  }
  }
-});
-pieces.sort((a,b)=>{
- const sameA=pieces.filter(x=>x.w===a.w&&x.h===a.h).length,sameB=pieces.filter(x=>x.w===b.w&&x.h===b.h).length;
- return sameB-sameA||Math.max(b.w,b.h)-Math.max(a.w,a.h)||b.w*b.h-a.w*a.h;
-});
-let sheets=[];for(let p of pieces){let placed=false;for(let shObj of sheets){let pos=findCutPosition(shObj,p,kerf,rotate);if(pos){shObj.items.push({...p,...pos});shObj.free=splitFreeRects(shObj.free,{x:pos.x,y:pos.y,w:pos.aw,h:pos.ah},pos.freeIndex);placed=true;break}}if(!placed){let sheet={items:[],free:[{x:0,y:0,w:usableW,h:usableH}]},pos=findCutPosition(sheet,p,kerf,rotate);if(!pos){if(showErrors)alert('A peça '+p.name+' ('+p.w+' × '+p.h+' cm) não cabe na chapa nem girada.');return false;}sheet.items.push({...p,...pos});sheet.free=splitFreeRects(sheet.free,{x:pos.x,y:pos.y,w:pos.aw,h:pos.ah},pos.freeIndex);sheets.push(sheet)}}let totalArea=pieces.reduce((a,p)=>a+p.w*p.h,0),usableArea=usableW*usableH*sheets.length,waste=Math.max(0,usableArea-totalArea),percent=usableArea?totalArea/usableArea*100:0;cutResults=sheets;$('cutSummary').innerHTML='<div class="stats"><div class="stat"><span class="muted">Chapas necessárias</span><b>'+sheets.length+'</b></div><div class="stat"><span class="muted">Peças cadastradas</span><b>'+pieces.length+'</b></div><div class="stat"><span class="muted">Área das peças</span><b>'+totalArea.toFixed(0)+' cm²</b></div><div class="stat"><span class="muted">Sobra estimada</span><b>'+waste.toFixed(0)+' cm²</b></div><div class="stat"><span class="muted">Aproveitamento estimado</span><b>'+percent.toFixed(1).replace('.',',')+'%</b></div></div><p class="muted">Estimativa geométrica de peças retangulares. Não considera veios, defeitos, sentido do material, recortes internos, limitações da máquina ou sequência real de corte.</p>';$('cutResults').innerHTML=sheets.map((sh,i)=>{let colors=['#a77bff','#63d6a1','#f3bd69','#6cb8ff','#ff818b','#d6a5ed'];let photo=sheetPhotoData?'<image href="'+sheetPhotoData+'" x="'+margin+'" y="'+margin+'" width="'+usableW+'" height="'+usableH+'" preserveAspectRatio="none" opacity=".48"/>':'';let rects=sh.items.map((p,j)=>{let x=margin+p.x,y=margin+p.y,w=p.rot?p.h:p.w,h=p.rot?p.w:p.h;return '<rect data-cut-piece="1" data-sheet="'+i+'" data-piece="'+j+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" style="cursor:grab;touch-action:none" fill="'+colors[j%colors.length]+'" fill-opacity=".28" stroke="'+colors[j%colors.length]+'" stroke-width="1.2"/><text data-cut-label="'+i+'-'+j+'" x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" fill="#fff" font-size="'+Math.max(4,Math.min(9,Math.min(w,h)/7))+'" text-anchor="middle" pointer-events="none">'+esc(p.name).slice(0,18)+'</text><text data-cut-size="'+i+'-'+j+'" x="'+(x+w/2)+'" y="'+(y+h/2+7)+'" fill="#fff" font-size="'+Math.max(3.5,Math.min(7,Math.min(w,h)/9))+'" text-anchor="middle" pointer-events="none">'+(p.rot?p.h+' × '+p.w:p.w+' × '+p.h)+'</text>'}).join('');return '<div class="sheet-result"><b>Chapa '+(i+1)+'</b><span class="muted"> • '+sh.items.length+' peças</span><svg class="sheet-svg" viewBox="0 0 '+sw+' '+val('sheetH')+'" preserveAspectRatio="xMidYMid meet"><rect x="'+margin+'" y="'+margin+'" width="'+usableW+'" height="'+usableH+'" fill="#292633" stroke="#aaa" stroke-dasharray="2 1"/> '+photo+' '+rects+'</svg><div class="cut-legend">Área útil: '+usableW+' × '+usableH+' cm • '+sh.items.map(p=>esc(p.name)+(p.rot?' (girada)':'')).join(' · ')+'</div></div>'}).join('');$('cutChart').innerHTML='<h3>Gráfico de aproveitamento</h3><div style="height:18px;border-radius:20px;background:#383541;overflow:hidden"><div style="height:100%;width:'+Math.min(100,percent)+'%;background:linear-gradient(90deg,#a77bff,#63d6a1);border-radius:20px"></div></div><div class="cut-legend" style="justify-content:space-between;margin-top:8px"><span>Área das peças: '+percent.toFixed(1).replace('.',',')+'%</span><span>Sobra: '+(100-percent).toFixed(1).replace('.',',')+'%</span></div><p class="muted">Área útil total: '+usableArea.toFixed(0)+' cm² • Sobra estimada: '+waste.toFixed(0)+' cm²</p>';$('cutLooseChart').innerHTML='<h3>Peças separadas e quantidade</h3><p class="muted">Visualização individual das peças cadastradas, fora da chapa.</p><svg class="sheet-svg" viewBox="0 0 900 '+Math.max(150,Math.ceil(pieces.length/4)*145)+'" role="img" aria-label="Peças separadas">'+pieces.map((p,i)=>{let x=15+(i%4)*220,y=15+Math.floor(i/4)*145,bw=Math.max(45,Math.min(190,p.w/Math.max(1,...pieces.map(z=>z.w))*185)),bh=Math.max(28,Math.min(105,p.h/Math.max(1,...pieces.map(z=>z.h))*95));return '<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="5" fill="#a77bff" fill-opacity=".25" stroke="#b995ff"/><text x="'+(x+bw/2)+'" y="'+(y+bh/2)+'" fill="#fff" font-size="12" text-anchor="middle">'+esc(p.name).slice(0,20)+'</text><text x="'+x+'" y="'+(y+bh+17)+'" fill="#ccc" font-size="11">'+(p.rot?p.h+' × '+p.w:p.w+' × '+p.h)+' cm</text><text x="'+(x+150)+'" y="'+(y+bh+17)+'" fill="#63d6a1" font-size="11">#'+(i+1)+'</text>'}).join('')+'</svg><div class="stats"><div class="stat"><span class="muted">Peças soltas</span><b>'+pieces.length+'</b></div><div class="stat"><span class="muted">Chapas utilizadas</span><b>'+sheets.length+'</b></div><div class="stat"><span class="muted">Média por chapa</span><b>'+(pieces.length/sheets.length).toFixed(1).replace('.',',')+'</b></div></div><p class="muted">As peças são exibidas separadas para conferência. A orientação indicada respeita a escolha de cada peça.</p>';renderEditableSheets();return true}
+ return sheets;
+}
+function layoutScore(sheets){
+ if(!sheets)return Infinity;
+ let mixed=0,usedEdge=0;
+ sheets.forEach(sh=>{
+  const dims={};
+  sh.items.forEach(p=>{
+   const key=[Math.min(p.w,p.h),Math.max(p.w,p.h)].join('x');
+   (dims[key]||(dims[key]=[])).push(p.rot);
+   usedEdge=Math.max(usedEdge,p.x+(p.rot?p.h:p.w),p.y+(p.rot?p.w:p.h));
+  });
+  Object.values(dims).forEach(a=>{if(a.length>1)mixed+=new Set(a).size-1});
+ });
+ return sheets.length*1e9+mixed*1e6+usedEdge;
+}
+const attempts=[];
+const addAttempt=(mode)=>{
+ const list=basePieces.map(p=>({...p}));
+ const groups={};
+ list.forEach(p=>{if(p.orient!=='auto'||!rotate)return;const key=[Math.min(p.w,p.h),Math.max(p.w,p.h)].join('x');(groups[key]||(groups[key]=[])).push(p)});
+ Object.values(groups).forEach(g=>{
+  if(mode==='all-vertical')g.forEach(p=>p.groupRot=true);
+  else if(mode==='all-horizontal')g.forEach(p=>p.groupRot=false);
+  else if(mode==='group-best'){
+   const p=g[0],cap=(w,h)=>Math.floor((usableW+1e-7)/(w+kerf))*Math.floor((usableH+1e-7)/(h+kerf));
+   g.forEach(x=>x.groupRot=cap(p.h,p.w)>cap(p.w,p.h));
+  }
+ });
+ const sideFrequency={};
+ list.forEach(p=>{[p.w,p.h].forEach(v=>{const k=String(v);sideFrequency[k]=(sideFrequency[k]||0)+1})});
+ list.sort((a,b)=>{
+  const fa=Math.max(sideFrequency[String(a.w)]||0,sideFrequency[String(a.h)]||0);
+  const fb=Math.max(sideFrequency[String(b.w)]||0,sideFrequency[String(b.h)]||0);
+  return fb-fa||b.w*b.h-a.w*a.h||Math.max(b.w,b.h)-Math.max(a.w,a.h);
+ });
+ attempts.push(packAttempt(list));
+};
+addAttempt('group-best');
+addAttempt('all-vertical');
+addAttempt('all-horizontal');
+addAttempt('group-best');
+let sheets=attempts.filter(Boolean).sort((a,b)=>layoutScore(a)-layoutScore(b))[0];
+if(!sheets){if(showErrors)alert('Não foi possível distribuir todas as peças. Confira as medidas e a orientação escolhida.');return false;}
+let totalArea=pieces.reduce((a,p)=>a+p.w*p.h,0),usableArea=usableW*usableH*sheets.length,waste=Math.max(0,usableArea-totalArea),percent=usableArea?totalArea/usableArea*100:0;cutResults=sheets;$('cutSummary').innerHTML='<div class="stats"><div class="stat"><span class="muted">Chapas necessárias</span><b>'+sheets.length+'</b></div><div class="stat"><span class="muted">Peças cadastradas</span><b>'+pieces.length+'</b></div><div class="stat"><span class="muted">Área das peças</span><b>'+totalArea.toFixed(0)+' cm²</b></div><div class="stat"><span class="muted">Sobra estimada</span><b>'+waste.toFixed(0)+' cm²</b></div><div class="stat"><span class="muted">Aproveitamento estimado</span><b>'+percent.toFixed(1).replace('.',',')+'%</b></div></div><p class="muted">Estimativa geométrica de peças retangulares. Não considera veios, defeitos, sentido do material, recortes internos, limitações da máquina ou sequência real de corte.</p>';$('cutResults').innerHTML=sheets.map((sh,i)=>{let colors=['#a77bff','#63d6a1','#f3bd69','#6cb8ff','#ff818b','#d6a5ed'];let photo=sheetPhotoData?'<image href="'+sheetPhotoData+'" x="'+margin+'" y="'+margin+'" width="'+usableW+'" height="'+usableH+'" preserveAspectRatio="none" opacity=".48"/>':'';let rects=sh.items.map((p,j)=>{let x=margin+p.x,y=margin+p.y,w=p.rot?p.h:p.w,h=p.rot?p.w:p.h;return '<rect data-cut-piece="1" data-sheet="'+i+'" data-piece="'+j+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" style="cursor:grab;touch-action:none" fill="'+colors[j%colors.length]+'" fill-opacity=".28" stroke="'+colors[j%colors.length]+'" stroke-width="1.2"/><text data-cut-label="'+i+'-'+j+'" x="'+(x+w/2)+'" y="'+(y+h/2-2)+'" fill="#fff" font-size="'+Math.max(4,Math.min(9,Math.min(w,h)/7))+'" text-anchor="middle" pointer-events="none">'+esc(p.name).slice(0,18)+'</text><text data-cut-size="'+i+'-'+j+'" x="'+(x+w/2)+'" y="'+(y+h/2+7)+'" fill="#fff" font-size="'+Math.max(3.5,Math.min(7,Math.min(w,h)/9))+'" text-anchor="middle" pointer-events="none">'+(p.rot?p.h+' × '+p.w:p.w+' × '+p.h)+'</text>'}).join('');return '<div class="sheet-result"><b>Chapa '+(i+1)+'</b><span class="muted"> • '+sh.items.length+' peças</span><svg class="sheet-svg" viewBox="0 0 '+sw+' '+val('sheetH')+'" preserveAspectRatio="xMidYMid meet"><rect x="'+margin+'" y="'+margin+'" width="'+usableW+'" height="'+usableH+'" fill="#292633" stroke="#aaa" stroke-dasharray="2 1"/> '+photo+' '+rects+'</svg><div class="cut-legend">Área útil: '+usableW+' × '+usableH+' cm • '+sh.items.map(p=>esc(p.name)+(p.rot?' (girada)':'')).join(' · ')+'</div></div>'}).join('');$('cutChart').innerHTML='<h3>Gráfico de aproveitamento</h3><div style="height:18px;border-radius:20px;background:#383541;overflow:hidden"><div style="height:100%;width:'+Math.min(100,percent)+'%;background:linear-gradient(90deg,#a77bff,#63d6a1);border-radius:20px"></div></div><div class="cut-legend" style="justify-content:space-between;margin-top:8px"><span>Área das peças: '+percent.toFixed(1).replace('.',',')+'%</span><span>Sobra: '+(100-percent).toFixed(1).replace('.',',')+'%</span></div><p class="muted">Área útil total: '+usableArea.toFixed(0)+' cm² • Sobra estimada: '+waste.toFixed(0)+' cm²</p>';$('cutLooseChart').innerHTML='<h3>Peças separadas e quantidade</h3><p class="muted">Visualização individual das peças cadastradas, fora da chapa.</p><svg class="sheet-svg" viewBox="0 0 900 '+Math.max(150,Math.ceil(pieces.length/4)*145)+'" role="img" aria-label="Peças separadas">'+pieces.map((p,i)=>{let x=15+(i%4)*220,y=15+Math.floor(i/4)*145,bw=Math.max(45,Math.min(190,p.w/Math.max(1,...pieces.map(z=>z.w))*185)),bh=Math.max(28,Math.min(105,p.h/Math.max(1,...pieces.map(z=>z.h))*95));return '<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="5" fill="#a77bff" fill-opacity=".25" stroke="#b995ff"/><text x="'+(x+bw/2)+'" y="'+(y+bh/2)+'" fill="#fff" font-size="12" text-anchor="middle">'+esc(p.name).slice(0,20)+'</text><text x="'+x+'" y="'+(y+bh+17)+'" fill="#ccc" font-size="11">'+(p.rot?p.h+' × '+p.w:p.w+' × '+p.h)+' cm</text><text x="'+(x+150)+'" y="'+(y+bh+17)+'" fill="#63d6a1" font-size="11">#'+(i+1)+'</text>'}).join('')+'</svg><div class="stats"><div class="stat"><span class="muted">Peças soltas</span><b>'+pieces.length+'</b></div><div class="stat"><span class="muted">Chapas utilizadas</span><b>'+sheets.length+'</b></div><div class="stat"><span class="muted">Média por chapa</span><b>'+(pieces.length/sheets.length).toFixed(1).replace('.',',')+'</b></div></div><p class="muted">As peças são exibidas separadas para conferência. A orientação indicada respeita a escolha de cada peça.</p>';renderEditableSheets();return true}
 
 function renderEditableSheets(){
  const host=$('cutResults');if(!host)return;
