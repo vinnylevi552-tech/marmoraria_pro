@@ -174,6 +174,30 @@ button.danger{background:#fff0f1;color:#ad3e4d;border-color:#f1d2d7}
 .sheet-result{border-color:#e6deef}
 @media(max-width:680px){.nav{border-color:#e6deef}}
 
+
+/* Ajuste final: roxo mais intenso da identidade VR */
+:root{--purple:#64269a}
+.brand .logo{background:linear-gradient(145deg,#4b1478,#8438bd);box-shadow:0 7px 18px #64269a35}
+.nav button:hover,.nav button:focus-visible{background:#eadcf7;color:#552080;border-color:#cdb1e5}
+body:has(#inicio:not(.hidden)) .nav button[onclick="show('inicio')"],
+body:has(#cli:not(.hidden)) .nav button[onclick="show('cli')"],
+body:has(#medicoes:not(.hidden)) .nav button[onclick="show('medicoes')"],
+body:has(#orc:not(.hidden)) .nav button[onclick="show('orc')"],
+body:has(#servicos:not(.hidden)) .nav button[onclick="show('servicos')"],
+body:has(#agenda:not(.hidden)) .nav button[onclick="show('agenda')"],
+body:has(#chapas:not(.hidden)) .nav button[onclick="show('chapas')"],
+body:has(#estoque:not(.hidden)) .nav button[onclick="show('estoque')"],
+body:has(#fin:not(.hidden)) .nav button[onclick="show('fin')"],
+body:has(#empresa:not(.hidden)) .nav button[onclick="show('empresa')"]{background:#eee2f8;color:#552080;border-color:#d5bce9}
+button{background:#64269a;box-shadow:0 4px 10px #64269a30}
+button:hover{filter:brightness(1.1)}
+button.secondary{background:#f0e8f7;color:#582681;border-color:#dfcbea}
+.hero{background:linear-gradient(120deg,#421568 0%,#64269a 55%,#843db8 100%);box-shadow:0 12px 28px #64269a30}
+.hero-logo{border-color:#e4cef5;box-shadow:0 8px 25px #35104d35}
+.eyebrow{color:#ead7fb}
+.chart-row-rank{background:#eadcf7;color:#64269a}
+input:focus,select:focus,textarea:focus{outline:3px solid #e5d1f5;border-color:#8245b1}
+
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
