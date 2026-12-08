@@ -142,6 +142,38 @@ button.danger{background:#fff0f1;color:#ad3e4d;border:1px solid #f1d2d7;box-shad
  .nav{max-height:calc(100vh - 35px);overflow-y:auto}
 }
 
+
+/* Ajuste de identidade visual: roxo VR com fundo mais claro */
+:root{--bg:#f7f5fb;--panel:#fff;--line:#e6deef;--txt:#241b30;--muted:#776b84;--purple:#8052ad}
+html,body{background:#f7f5fb;color:#241b30}
+body{background:linear-gradient(135deg,#fbfaff 0%,#f4f0fa 58%,#faf9fc 100%)}
+.brand .logo{background:linear-gradient(145deg,#60358c,#9566c2);box-shadow:0 7px 16px #60358c25}
+.nav{border-color:#e6deef}
+.nav button:hover,.nav button:focus-visible{background:#f2ebf9;color:#6b4095;border-color:#e4d7f0}
+body:has(#inicio:not(.hidden)) .nav button[onclick="show('inicio')"],
+body:has(#cli:not(.hidden)) .nav button[onclick="show('cli')"],
+body:has(#medicoes:not(.hidden)) .nav button[onclick="show('medicoes')"],
+body:has(#orc:not(.hidden)) .nav button[onclick="show('orc')"],
+body:has(#servicos:not(.hidden)) .nav button[onclick="show('servicos')"],
+body:has(#agenda:not(.hidden)) .nav button[onclick="show('agenda')"],
+body:has(#chapas:not(.hidden)) .nav button[onclick="show('chapas')"],
+body:has(#estoque:not(.hidden)) .nav button[onclick="show('estoque')"],
+body:has(#fin:not(.hidden)) .nav button[onclick="show('fin')"],
+body:has(#empresa:not(.hidden)) .nav button[onclick="show('empresa')"]{background:#f0e8f8;color:#6b4095;border-color:#dfd0ed}
+.card{border-color:#e8e1ef}
+input:focus,select:focus,textarea:focus{outline:3px solid #eadcf7;border-color:#9a70c1}
+button{background:#75469f;box-shadow:0 3px 8px #75469f20}
+button.secondary{background:#f1edf6;color:#64447f;border-color:#e4d9ed}
+button.danger{background:#fff0f1;color:#ad3e4d;border-color:#f1d2d7}
+.hero{background:linear-gradient(120deg,#4e2c70,#70449a 62%,#8b62ad);box-shadow:0 12px 28px #60358c20}
+.hero-logo{color:#60358c}
+.stat{background:linear-gradient(145deg,#fff,#faf8fc);border-color:#e8e1ef}
+.chart-metric,.chart-bars{background:#faf8fc;border-color:#e8e1ef}
+.chart-row-rank{background:#f0e8f8;color:#70449a}
+.chart-meter{background:#ece6f1}
+.sheet-result{border-color:#e6deef}
+@media(max-width:680px){.nav{border-color:#e6deef}}
+
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
