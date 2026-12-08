@@ -198,13 +198,99 @@ button.secondary{background:#f0e8f7;color:#582681;border-color:#dfcbea}
 .chart-row-rank{background:#eadcf7;color:#64269a}
 input:focus,select:focus,textarea:focus{outline:3px solid #e5d1f5;border-color:#8245b1}
 
+
+/* Layout inspirado no painel roxo VR: menu lateral e área de trabalho translúcida */
+:root{color-scheme:light;--bg:#f7f3fb;--panel:rgba(255,255,255,.91);--line:#e6d9f1;--txt:#281a35;--muted:#786b83;--purple:#7020a8;--green:#16845f;--red:#bd4555}
+html,body{min-height:100%;background:#f6f1fa;color:var(--txt)}
+body{position:relative;background:radial-gradient(ellipse at 78% 8%,#e8d9f5 0,transparent 34%),radial-gradient(ellipse at 48% 90%,#eee4f5 0,transparent 40%),linear-gradient(135deg,#fbf9fd,#eee6f5 58%,#f8f5fb);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.34;background-image:linear-gradient(135deg,transparent 0 47%,#d7c2e8 47.2%,transparent 47.7%),linear-gradient(28deg,transparent 0 70%,#fff 70.2%,transparent 70.8%),repeating-linear-gradient(165deg,transparent 0 95px,#ffffff55 96px 98px,transparent 100px 190px)}
+main{max-width:1600px;min-height:100vh;margin:0 auto;padding:18px 22px 34px;display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 24px;align-items:start}
+.brand{grid-column:1;grid-row:1;position:sticky;top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0;padding:18px 16px 20px;border-radius:20px 20px 0 0;background:linear-gradient(145deg,#2d0847,#4b0d70 58%,#65109a);border:1px solid #6e2c91;box-shadow:0 12px 30px #3e0c5b30}
+.brand .logo{width:58px;height:58px;border:2px solid #d6b4f3;border-radius:17px;background:linear-gradient(145deg,#7f28bd,#3b0a5b);color:#fff;box-shadow:0 0 22px #d8aaff44;font-size:23px}
+.brand .logo span{color:#ead4ff}
+.brand h1{font-size:19px;letter-spacing:-.4px;color:#fff}
+.brand .muted{color:#e0c9f1;font-size:11px;line-height:1.4}
+.brand>button{width:100%;margin:4px 0 0!important;background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff45!important;box-shadow:none!important;text-align:center}
+.nav{grid-column:1;grid-row:2;position:sticky!important;top:112px!important;bottom:auto!important;left:auto!important;right:auto!important;width:100%;max-height:calc(100vh - 130px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:0;padding:13px!important;border:1px solid #552071;border-top:0;border-radius:0 0 20px 20px;background:linear-gradient(180deg,#3b0b58,#26063d);box-shadow:0 14px 34px #3c0c5a28}
+.nav button{width:100%;flex:0 0 auto;margin:0;padding:12px 13px;text-align:left;white-space:normal;background:transparent;color:#eadcf4;border:1px solid transparent;border-radius:11px;box-shadow:none;font-size:13px;font-weight:650;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav button:before{display:inline-block;width:25px;margin-right:9px;text-align:center;font-size:16px;vertical-align:-1px}
+.nav button:nth-child(1):before{content:"⌂"}.nav button:nth-child(2):before{content:"♙"}.nav button:nth-child(3):before{content:"▤"}.nav button:nth-child(4):before{content:"▧"}.nav button:nth-child(5):before{content:"⚒"}.nav button:nth-child(6):before{content:"▦"}.nav button:nth-child(7):before{content:"▱"}.nav button:nth-child(8):before{content:"↗"}.nav button:nth-child(9):before{content:"▤"}.nav button:nth-child(10):before{content:"◇"}.nav button:nth-child(11):before{content:"▣"}.nav button:nth-child(12):before{content:"▥"}.nav button:nth-child(13):before{content:"⚙"}.nav button:nth-child(14):before{content:"⇧"}
+.nav button:hover,.nav button:focus-visible{background:#ffffff19;color:#fff;border-color:#ffffff35;transform:translateX(2px);outline:none}
+body:has(#inicio:not(.hidden)) .nav button[onclick="show('inicio')"],body:has(#cli:not(.hidden)) .nav button[onclick="show('cli')"],body:has(#medicoes:not(.hidden)) .nav button[onclick="show('medicoes')"],body:has(#orc:not(.hidden)) .nav button[onclick="show('orc')"],body:has(#servicos:not(.hidden)) .nav button[onclick="show('servicos')"],body:has(#agenda:not(.hidden)) .nav button[onclick="show('agenda')"],body:has(#chapas:not(.hidden)) .nav button[onclick="show('chapas')"],body:has(#estoque:not(.hidden)) .nav button[onclick="show('estoque')"],body:has(#fin:not(.hidden)) .nav button[onclick="show('fin')"],body:has(#empresa:not(.hidden)) .nav button[onclick="show('empresa')"]{background:linear-gradient(100deg,#8d2bc2,#68119a);color:#fff;border-color:#bd7be0;box-shadow:0 6px 18px #16002255}
+main>section{grid-column:2;grid-row:1/3;min-width:0;position:relative;padding:4px 2px 24px}
+main>section.hidden{display:none!important}
+main>section:before{content:"";position:absolute;right:0;top:0;width:min(55%,650px);height:220px;pointer-events:none;opacity:.15;background:radial-gradient(ellipse at 80% 20%,#8d3cba 0,transparent 60%),repeating-linear-gradient(155deg,transparent 0 35px,#9a6bb322 36px 38px,transparent 39px 75px);mask-image:linear-gradient(90deg,transparent,#000)}
+.card{position:relative;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(220,202,235,.9);border-radius:18px;padding:20px;margin:0 0 16px;box-shadow:0 10px 28px #46205d0c}
+.card h2,h2{color:#35134d;font-size:17px;letter-spacing:-.25px}
+p,.muted{color:#776b83}
+label{color:#5c486a;font-weight:650;font-size:12px}
+input,select,textarea{background:#fbf9fd;color:#2d1d3a;border:1px solid #dfd2e9;border-radius:11px;padding:12px;font-size:14px}
+input::placeholder,textarea::placeholder{color:#a99bb3}
+input:focus,select:focus,textarea:focus{outline:3px solid #ead8f6;border-color:#8b3ab7}
+button{background:linear-gradient(110deg,#7c20b3,#5e0b91);color:#fff;border-radius:11px;padding:11px 15px;box-shadow:0 5px 13px #65109a26;font-weight:750}
+button:hover{filter:brightness(1.08)}
+button.secondary{background:#f2eaf8;color:#64258a;border:1px solid #dfc9ee;box-shadow:none}
+button.danger{background:#fff0f2;color:#ad3e4d;border:1px solid #f1d2d7;box-shadow:none}
+.stat{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,240,251,.94));border:1px solid #e4d7ed;border-radius:16px;box-shadow:0 7px 20px #4a1c650c}
+.stat span{color:#806f8d}.stat b{color:#42155d}
+.total{color:#167a59}.item{border-color:#eee6f3}.pill{color:#7020a8}
+.hero{position:relative;overflow:hidden;grid-template-columns:130px 1fr;padding:26px;border:1px solid #d5b7e8;border-radius:22px;background:linear-gradient(110deg,rgba(255,255,255,.94),rgba(246,237,252,.86)),radial-gradient(circle at 90% 20%,#d6b0ec,transparent 48%);box-shadow:0 14px 34px #43165d12}
+.hero:after{content:"";position:absolute;right:-30px;top:-70px;width:340px;height:340px;border-radius:50%;border:34px solid #7c20b30d;box-shadow:0 0 0 28px #7c20b308,0 0 0 58px #7c20b305;pointer-events:none}
+.hero-logo{width:112px;height:112px;border-radius:27px;font-size:39px;color:#fff;border:2px solid #e7d2f5;background:linear-gradient(145deg,#8b31bd,#4c0c72);box-shadow:0 10px 24px #4b0b6e30}
+.hero h2{color:#35134d;font-size:clamp(23px,3vw,34px)}
+.hero p{color:#6c5b78}.eyebrow{color:#7724a6}
+.hero-contact a{color:#67228e;border-color:#dec8eb;background:#fff9}
+.chart-bars{background:#faf7fc;border:1px solid #e8deef}
+.chart-metric{background:linear-gradient(145deg,#fff,#f8f2fb);border:1px solid #e8deef;box-shadow:none}
+.chart-metric .k{color:#796a85}.chart-metric .v{color:#35134d}
+.chart-meter{background:#eadff0}.chart-summary{border-color:#eadff0;color:#796a85}.chart-summary strong{color:#35134d}
+.chart-category{border-color:#eee6f3}.chart-category-name{color:#49345a}.chart-category-value{color:#35134d}
+.chart-row-rank{background:#eee1f6;color:#7020a8}.chart-empty{color:#796a85;border-color:#e1d2eb}
+.sheet-result{background:rgba(255,255,255,.92);border-color:#e2d5eb}.sheet-svg{background:#faf7fc}
+#movimentar{background:#f5eff9}#movimentar>.card{background:#fff}#movimentar #cutResults>.actions{background:#fff}
+#movimentar .sheet-svg{background:#faf7fc}
+@media(max-width:900px){main{grid-template-columns:220px minmax(0,1fr);gap:14px}.nav button{font-size:12px;padding:10px}}
+@media(max-width:680px){
+ main{display:block;min-height:100vh;padding:10px 10px 24px}
+ .brand{position:relative;top:auto;display:flex;flex-wrap:nowrap;grid-column:auto;grid-row:auto;margin:0 0 10px;padding:12px;border-radius:16px;gap:10px}
+ .brand .logo{width:45px;height:45px;border-radius:13px;font-size:19px;flex:0 0 auto}
+ .brand h1{font-size:17px}.brand .muted{font-size:10px}
+ .brand>button{width:auto;margin-left:auto!important;padding:8px 9px;font-size:11px;flex:0 0 auto}
+ .nav{position:sticky!important;top:0!important;z-index:10000;display:flex;flex-direction:row;gap:6px;max-height:none;overflow-x:auto;overflow-y:hidden;width:100%;margin:0 0 12px;padding:8px!important;border:1px solid #552071;border-radius:13px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{flex:0 0 auto;width:auto;white-space:nowrap;text-align:center;padding:9px 11px;font-size:12px}
+ .nav button:before{width:auto;margin-right:5px}
+ main>section{width:100%;padding:0}
+ .card{padding:15px;margin-bottom:12px;border-radius:15px}
+ .hero{grid-template-columns:1fr;padding:18px;gap:12px}
+ .hero-logo{width:76px;height:76px;border-radius:20px;font-size:29px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{main{display:block;padding:0}.brand,.nav{display:none!important}main>section{display:block!important}.card{background:white;box-shadow:none}}
+
+
+.vr-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.vr-shortcut{display:flex;align-items:center;gap:12px;min-width:0;padding:15px;margin:0;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.vr-shortcut:hover{transform:translateY(-3px);box-shadow:0 14px 28px #4b146522}
+.vr-shortcut>span{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#922fc4,#5c0d8e);color:#fff;font-size:25px;box-shadow:0 7px 16px #64109430}
+.vr-shortcut>div{min-width:0;flex:1}.vr-shortcut strong{display:block;color:#35134d;font-size:14px}.vr-shortcut small{display:block;color:#806e8c;font-size:11px;line-height:1.35;margin-top:4px}.vr-shortcut>b{color:#7020a8;font-size:25px}
+@media(max-width:980px){.vr-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.vr-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vr-shortcut{padding:11px;gap:8px}.vr-shortcut>span{flex-basis:38px;width:38px;height:38px;font-size:20px}.vr-shortcut strong{font-size:12px}.vr-shortcut small{font-size:10px}.vr-shortcut>b{font-size:20px}}
+
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
 <nav class="nav">
 <button onclick="show('inicio')">Início</button><button onclick="show('cli')">Clientes</button><button onclick="show('medicoes')">Medições</button><button onclick="show('orc')">Orçamentos</button><button onclick="show('servicos')">Serviços</button><button onclick="show('agenda')">Agenda</button><button onclick="show('chapas')">Cálculo de chapas</button><button onclick="show('movimentar')">Movimentar peças</button><button onclick="show('estoque')">Estoque</button><button onclick="show('projeto3d')">Projetos 3D</button><button onclick="show('historico')">Obras</button><button onclick="show('fin')">Financeiro</button><button onclick="show('empresa')">Minha empresa</button><button onclick="show('backup')">Backup</button>
 </nav>
-<section id="inicio"><div class="hero"><div class="hero-logo">VR</div><div class="hero-copy"><div class="eyebrow">VR • VINÍCIUS RICARDO</div><h2>Seu projeto merece excelência em cada detalhe.</h2><p>Transformamos ideias em bancadas bem planejadas, com cuidado na medição, acabamento e instalação. O Marmoraria Pro reúne ferramentas para organizar serviços, calcular materiais e acompanhar cada etapa do seu trabalho.</p><div class="actions"><button onclick="show('orc')">Criar orçamento</button><button class="secondary" onclick="show('projeto3d')">Abrir Projetista 3D</button></div><div class="hero-contact" id="homeContacts"></div></div></div><div class="stats">
+<section id="inicio"><div class="hero"><div class="hero-logo">VR</div><div class="hero-copy"><div class="eyebrow">VR • VINÍCIUS RICARDO</div><h2>Seu projeto merece excelência em cada detalhe.</h2><p>Transformamos ideias em bancadas bem planejadas, com cuidado na medição, acabamento e instalação. O Marmoraria Pro reúne ferramentas para organizar serviços, calcular materiais e acompanhar cada etapa do seu trabalho.</p><div class="actions"><button onclick="show('orc')">Criar orçamento</button><button class="secondary" onclick="show('projeto3d')">Abrir Projetista 3D</button></div><div class="hero-contact" id="homeContacts"></div></div></div><div class="grid vr-shortcuts">
+<div class="card vr-shortcut" onclick="show('orc')"><span>▧</span><div><strong>Novo orçamento</strong><small>Monte propostas e calcule valores</small></div><b>›</b></div>
+<div class="card vr-shortcut" onclick="show('medicoes')"><span>⌖</span><div><strong>Nova medição</strong><small>Registre medidas dos ambientes</small></div><b>›</b></div>
+<div class="card vr-shortcut" onclick="show('chapas')"><span>▱</span><div><strong>Cálculo de chapas</strong><small>Organize e otimize os cortes</small></div><b>›</b></div>
+<div class="card vr-shortcut" onclick="show('cli')"><span>♙</span><div><strong>Clientes</strong><small>Gerencie clientes e contatos</small></div><b>›</b></div>
+<div class="card vr-shortcut" onclick="show('fin')"><span>▥</span><div><strong>Financeiro</strong><small>Acompanhe entradas e despesas</small></div><b>›</b></div>
+<div class="card vr-shortcut" onclick="show('projeto3d')"><span>◇</span><div><strong>Projetos 3D</strong><small>Visualize referências de bancada</small></div><b>›</b></div>
+</div><div class="stats">
 <div class="stat"><span class="muted">Receitas</span><b id="sIn">R$ 0,00</b></div><div class="stat"><span class="muted">Despesas</span><b id="sOut">R$ 0,00</b></div><div class="stat"><span class="muted">Saldo</span><b id="sBal">R$ 0,00</b></div><div class="stat"><span class="muted">Orçamentos</span><b id="sQuotes">0</b></div></div>
 <div class="card"><h2>Entradas x despesas</h2><div id="chart1" class="chart-bars" aria-label="Gráfico de entradas e despesas"></div></div><div class="card"><h2>Despesas por categoria</h2><div id="chart2" class="chart-bars" aria-label="Gráfico de despesas por categoria"></div></div></section>
 <section id="empresa" class="hidden"><div class="card"><h2>Identidade da empresa</h2><p class="muted">Personalize a página inicial com seus dados de atendimento. As informações ficam salvas neste navegador.</p><div class="grid"><div><label>Nome da empresa</label><input id="bizName" placeholder="VR Vinícius Ricardo"></div><div><label>WhatsApp (com DDD)</label><input id="bizWhats" placeholder="5521999999999"></div><div><label>Instagram (@usuário)</label><input id="bizInsta" placeholder="@seuinstagram"></div><div><label>Nome exibido no Instagram (opcional)</label><input id="bizInstaName" placeholder="VR Vinícius Ricardo"></div><div><label>Logo da empresa</label><input id="bizLogo" type="file" accept="image/*"><small class="muted">Envie sua logo para usar nos orçamentos em PDF (até 3 MB).</small></div></div><label>Mensagem de apresentação</label><textarea id="bizMessage" rows="4"></textarea><div class="actions"><button onclick="saveBusinessProfile()">Salvar dados da empresa</button><button class="secondary" onclick="show('inicio')">Ver página inicial</button></div></div><div class="card"><h2>Prévia da identidade</h2><div id="bizPreview" class="muted"></div></div></section><section id="orc" class="hidden"><div class="card"><h2>Novo orçamento</h2><div class="grid">
