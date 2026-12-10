@@ -370,6 +370,12 @@ section#fin{background-image:linear-gradient(110deg,rgba(45,12,67,.4),rgba(13,12
 section#projeto3d{background-image:linear-gradient(110deg,rgba(45,12,67,.32),rgba(13,12,24,.26)),url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80')}
 section#empresa,section#backup{background-image:linear-gradient(110deg,rgba(45,12,67,.4),rgba(13,12,24,.35)),url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1600&q=80')}
 @media(max-width:640px){section[id]{padding:8px;border-radius:15px;background-position:center;background-attachment:scroll}section[id]::before{opacity:.05;background-position:right bottom;background-size:95vw auto}section[id] .card{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}}
+
+/* Correcao mobile: a foto fica no proprio cartao, nao depende do fundo da secao */
+main>section:not(.hidden){background:#3b1554!important;background-image:linear-gradient(135deg,rgba(92,34,125,.28),rgba(20,13,31,.22)),url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=80')!important;background-size:cover!important;background-position:center!important}
+main>section:not(.hidden)>.card{background-color:rgba(32,19,45,.38)!important;background-image:linear-gradient(120deg,rgba(38,18,55,.58),rgba(20,18,29,.5)),url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80')!important;background-size:cover!important;background-position:center!important;color:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+main>section:not(.hidden)>.card h2,main>section:not(.hidden)>.card h3,main>section:not(.hidden)>.card p,main>section:not(.hidden)>.card label,main>section:not(.hidden)>.card small{color:#f3e8ff!important}
+main>section:not(.hidden)>.card input,main>section:not(.hidden)>.card select,main>section:not(.hidden)>.card textarea{background:rgba(255,255,255,.97)!important;color:#30203b!important}
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
