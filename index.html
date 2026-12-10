@@ -396,7 +396,7 @@ button.danger{background:#fff0f2;color:#ad3e55;border:1px solid #f2d5dc;box-shad
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.160.0/build/three.min.js'"></script>
 <script>
-const KEY='vr_marmoraria_pro_v3';let db=JSON.parse(localStorage.getItem(KEY)||'{"clients":[],"quotes":[],"agenda":[],"finance":[]}');['clients','quotes','agenda','finance','services','measurements','inventory','history','priceTable'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});let editClient=null;
+const KEY='vr_marmoraria_pro_v3';let db=JSON.parse(localStorage.getItem(KEY)||'{"clients":[],"quotes":[],"agenda":[],"finance":[]}');['clients','quotes','agenda','finance','services','measurements','inventory','history','priceTable','installments'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});let editClient=null;
 const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), val=id=>Number($(id).value)||0, esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function persist(){try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(KEY+'_autosave',old);localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert('Falha ao salvar. Exporte um backup e verifique o espaço do navegador.');throw e}}
 function show(id){if(id==='empresa')renderBusinessProfile();document.body.classList.toggle('organizer-open',id==='movimentar');document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));let target=$(id);if(!target)return;target.classList.remove('hidden');render();window.scrollTo(0,0)}
