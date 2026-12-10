@@ -553,20 +553,17 @@ function calculateCutLayout(showErrors=true){
  function layoutScore(sheets){
   if(!sheets)return Infinity;
   let orientationMix=0,compact=0,edge=0;
-  const globalOrientations={};
   sheets.forEach(sh=>{
    const groups={};let maxX=0,maxY=0;
    sh.items.forEach(p=>{
     const key=[Math.min(p.w,p.h),Math.max(p.w,p.h)].join('x');
     (groups[key]||(groups[key]=new Set())).add(p.rot);
-    (globalOrientations[key]||(globalOrientations[key]=[])).push(p.rot);
     const w=p.rot?p.h:p.w,h=p.rot?p.w:p.h;
     maxX=Math.max(maxX,p.x+w);maxY=Math.max(maxY,p.y+h);
    });
    Object.values(groups).forEach(v=>{if(v.size>1)orientationMix+=v.size-1});
    compact+=maxX*maxY;edge+=maxX+maxY;
   });
-  Object.values(globalOrientations).forEach(v=>{const direct=v.filter(x=>!x).length,rotated=v.length-direct;orientationMix+=Math.min(direct,rotated)*2});
   return sheets.length*1e12+orientationMix*1e9+compact*100+edge;
  }
  const attempts=[];
@@ -576,7 +573,6 @@ function calculateCutLayout(showErrors=true){
   const key=[Math.min(p.w,p.h),Math.max(p.w,p.h)].join('x');
   (dimensionGroups[key]||(dimensionGroups[key]=[])).push(p);
  });
- const dimensionFreq={};basePieces.forEach(p=>{const k=[Math.min(p.w,p.h),Math.max(p.w,p.h)].join("x");dimensionFreq[k]=(dimensionFreq[k]||0)+1});
  const sideFreq={};
  basePieces.forEach(p=>[p.w,p.h].forEach(v=>sideFreq[String(v)]=(sideFreq[String(v)]||0)+1));
  const orders=[
@@ -585,7 +581,6 @@ function calculateCutLayout(showErrors=true){
   (a,b)=>Math.max(sideFreq[String(b.w)]||0,sideFreq[String(b.h)]||0)-Math.max(sideFreq[String(a.w)]||0,sideFreq[String(a.h)]||0)||b.w*b.h-a.w*a.h,
   (a,b)=>Math.min(b.w,b.h)-Math.min(a.w,a.h)||b.w*b.h-a.w*a.h,
   (a,b)=>(b.w+b.h)-(a.w+a.h)||b.w*b.h-a.w*a.h,
-  (a,b)=>{const ka=[Math.min(a.w,a.h),Math.max(a.w,a.h)].join("x"),kb=[Math.min(b.w,b.h),Math.max(b.w,b.h)].join("x");return (dimensionFreq[kb]||0)-(dimensionFreq[ka]||0)||ka.localeCompare(kb)||b.w*b.h-a.w*a.h}
  ];
  const orientationModes=['best','horizontal','vertical','mixed'];
  for(const orientationMode of orientationModes){
@@ -681,7 +676,7 @@ let cutDragState=null;
 })();
 let sheetPhotoData='';function handleSheetImageUpload(e){let f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Escolha uma imagem.');e.target.value='';return}if(f.size>12*1024*1024){alert('A foto deve ter até 12 MB.');e.target.value='';return}let reader=new FileReader();reader.onload=()=>{sheetPhotoData=String(reader.result||'');$('sheetImageStatus').textContent='Foto carregada: '+f.name+' • aplicada como fundo da chapa.';if(cutResults.length)renderEditableSheets()};reader.onerror=()=>alert('Não foi possível ler essa foto. Tente outra imagem.');reader.readAsDataURL(f)}function clearSheetImage(){sheetPhotoData='';['sheetImageCamera','sheetImageGallery'].forEach(id=>{if($(id))$(id).value=''});$('sheetImageStatus').textContent='Foto removida. O desenho será feito sem imagem de fundo.';if(cutResults.length)renderEditableSheets()}$('sheetImageCamera').addEventListener('change',handleSheetImageUpload);$('sheetImageGallery').addEventListener('change',handleSheetImageUpload);
 function autoCutCalculate(){let rows=[...document.querySelectorAll('.piece-row')];if(!rows.length)return;let ready=rows.some(r=>Number(r.querySelector('.cp-w').value)>0&&Number(r.querySelector('.cp-h').value)>0&&Number(r.querySelector('.cp-q').value)>0);if(ready)calculateCutLayout(false)}
-document.addEventListener('input',e=>{if(e.target.closest('.piece-row')||['sheetW','sheetH','sheetMargin','sheetKerf'].includes(e.target.id))autoCutCalculate()});document.addEventListener('change',e=>{if(e.target.matches('.cp-orient'))autoCutCalculate()});$('allowRotate').addEventListener('change',autoCutCalculate);
+document.addEventListener('change',e=>{if(e.target.matches('.cp-orient'))autoCutCalculate()});$('allowRotate').addEventListener('change',autoCutCalculate);
 const materialCatalog={
 granito:[['Preto São Gabriel','#29272b','granito'],['Preto Absoluto','#171719','granito'],['Branco Itaúnas','#d8d5cd','granito'],['Verde Ubatuba','#263b32','granito'],['Cinza Andorinha','#777a7d','granito'],['Branco Dallas','#d9d0bd','granito']],
 marmore:[['Carrara','#e7e4df','marmore'],['Calacatta','#e8e1d5','marmore'],['Crema Marfil','#d9c5a6','marmore'],['Travertino','#c9b69a','marmore'],['Nero Marquina','#292528','marmore']],
