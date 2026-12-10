@@ -367,6 +367,18 @@ section#fin{--tab-art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 section#projeto3d{--tab-art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 500'%3E%3Cg fill='none' stroke='%23c5a6ff' stroke-width='7'%3E%3Cpath d='M350 55L610 190 350 330 90 190 350 55ZM90 190V370L350 470 610 370V190M350 330V470'/%3E%3C/g%3E%3C/svg%3E")}
 section#empresa,section#backup{--tab-art:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 500'%3E%3Cg fill='none' stroke='%23c5a6ff' stroke-width='8'%3E%3Ccircle cx='350' cy='250' r='165'/%3E%3Cpath d='M350 85V415M185 250H515M235 135L465 365M465 135L235 365'/%3E%3C/g%3E%3C/svg%3E")}
 @media(max-width:640px){section[id]{padding:8px;border-radius:15px}section[id]::before{opacity:.12;background-position:right bottom;background-size:95vw auto}section[id] .card{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}}
+
+/* Tema lilas suave — elimina superficies escuras sem alterar funcionalidades */
+:root{color-scheme:light;--bg:#f5effa;--panel:#f2e9f8;--line:#e4d5ef;--txt:#2c1938;--muted:#786887}
+html,body{background:#f5effa!important;color:#2c1938!important}
+body{background:linear-gradient(135deg,#fbf8fd 0%,#f1e8f8 52%,#f8f4fb 100%)!important}
+main{background:transparent!important}
+main>section:not(.hidden){background:linear-gradient(145deg,#f5edf9,#eee3f5 58%,#f8f3fb)!important;border-radius:20px}
+main>section:not(.hidden)>.card,main>section:not(.hidden) .card{background:linear-gradient(145deg,#f7f1fb,#eee4f5)!important;border:1px solid #e2d2ed!important;color:#2c1938!important;box-shadow:0 7px 22px rgba(72,35,96,.07)!important}
+main>section:not(.hidden) .card h2,main>section:not(.hidden) .card h3,main>section:not(.hidden) .card p,main>section:not(.hidden) .card label,main>section:not(.hidden) .card small{color:#594269}
+input,select,textarea{background:#fffaff!important;color:#30203b!important;border-color:#dfd0e9!important}
+.chart-bars,.sheet-result,.sheet-svg,#movimentar{background:#f5eef9!important}
+@media(max-width:680px){main>section:not(.hidden){padding:13px 7px 25px;border-radius:0 0 18px 18px}main>section:not(.hidden) .card{background:linear-gradient(145deg,#f7f1fb,#f0e7f6)!important}}
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
