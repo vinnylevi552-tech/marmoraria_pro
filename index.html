@@ -383,49 +383,6 @@ input,select,textarea{background:#fffaff!important;color:#30203b!important;borde
 .chart-bars,.sheet-result,.sheet-svg,#movimentar{background:#f5eef9!important}
 @media(max-width:680px){main>section:not(.hidden){padding:13px 7px 25px;border-radius:0 0 18px 18px}main>section:not(.hidden) .card{background:linear-gradient(145deg,#f7f1fb,#f0e7f6)!important}}
 
-/* Correção definitiva do layout desktop: menu e conteúdo em áreas separadas */
-@media(min-width:681px){
-  main{
-    display:grid!important;
-    grid-template-columns:minmax(210px,248px) minmax(0,1fr)!important;
-    grid-template-rows:auto auto minmax(0,1fr)!important;
-    align-items:start!important;
-    gap:14px 22px!important;
-    padding:22px 24px 42px!important;
-  }
-  main>.brand{grid-column:1/-1!important;grid-row:1!important;min-width:0}
-  main>#navError{grid-column:1/-1!important;grid-row:2!important;min-width:0}
-  main>nav.nav{
-    grid-column:1!important;grid-row:3!important;
-    position:sticky!important;top:14px!important;align-self:start!important;
-    display:flex!important;flex-direction:column!important;
-    width:100%!important;height:auto!important;
-    max-height:calc(100vh - 28px)!important;
-    overflow-x:hidden!important;overflow-y:auto!important;
-    margin:0!important;padding:10px!important;
-    box-sizing:border-box!important;
-  }
-  main>nav.nav button{
-    display:block!important;flex:0 0 auto!important;
-    width:100%!important;max-width:100%!important;
-    min-width:0!important;white-space:normal!important;
-    overflow-wrap:anywhere!important;text-align:left!important;
-    margin:0!important;
-  }
-  main>section{
-    grid-column:2!important;grid-row:3!important;
-    display:block;min-width:0!important;width:100%!important;
-    max-width:100%!important;margin:0!important;
-    position:relative!important;
-  }
-  main>section.hidden{display:none!important}
-}
-@media(max-width:680px){
-  main{display:block!important}
-  main>nav.nav{grid-column:auto!important;grid-row:auto!important}
-  main>section{grid-column:auto!important;grid-row:auto!important}
-}
-
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
