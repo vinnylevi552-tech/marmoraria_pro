@@ -386,6 +386,14 @@ input,select,textarea{background:#fffaff!important;color:#30203b!important;borde
 
 /* Corrige clique no menu desktop: o painel lateral da marca cobria os botões */
 @media(min-width:681px){.nav{z-index:10003!important}}
+
+/* Navegação: evita que a coluna fixa da marca intercepte os cliques do menu */
+@media(min-width:681px){
+  main>.brand{z-index:1!important;pointer-events:none!important}
+  main>.brand>button{pointer-events:auto!important}
+  main>nav.nav{position:fixed!important;z-index:2147483000!important;pointer-events:auto!important}
+  main>nav.nav button{position:relative;z-index:1;pointer-events:auto!important;cursor:pointer}
+}
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">V<span>R</span></div><div><h1>Marmoraria Pro</h1><div class="muted">VR • Vinícius Ricardo | Gestão profissional de marmoraria</div></div><button class="secondary" style="margin-left:auto" onclick="show('empresa')">Minha empresa</button></header>
